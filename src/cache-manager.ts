@@ -120,4 +120,78 @@ export class CacheManager {
             return true;
         }
     }
+
+    /**
+     * Get cache size in bytes (approximate)
+     */
+    async getCacheSize(): Promise<number> {
+        try {
+            const stats = await this.getStats();
+            return stats.totalSize;
+        } catch (error) {
+            console.error('Cache size calculation error:', error);
+            return 0;
+        }
+    }
+
+    /**
+     * Clean expired entries without clearing all cache
+     */
+    async cleanExpired(): Promise<number> {
+        try {
+            const keys = this.context.workspaceState.keys();
+            const cacheKeys = keys.filter(key => key.startsWith('cache_'));
+            let cleanedCount = 0;
+
+            for (const key of cacheKeys) {
+                const isExpired = await this.isExpired(key.replace('cache_', ''));
+                if (isExpired) {
+                    await this.context.workspaceState.update(key, undefined);
+                    cleanedCount++;
+                }
+            }
+
+            console.log(`Cleaned ${cleanedCount} expired cache entries`);
+            return cleanedCount;
+        } catch (error) {
+            console.error('Cache cleanup error:', error);
+            return 0;
+        }
+    }
+
+    /**
+     * Get cache health metrics
+     */
+    async getHealthMetrics(): Promise<{
+        totalEntries: number;
+        totalSize: number;
+        averageEntrySize: number;
+        hitRate: number;
+        oldestEntryAge: number;
+        newestEntryAge: number;
+    }> {
+        try {
+            const stats = await this.getStats();
+            const now = Date.now();
+            
+            return {
+                totalEntries: stats.totalEntries,
+                totalSize: stats.totalSize,
+                averageEntrySize: stats.totalEntries > 0 ? stats.totalSize / stats.totalEntries : 0,
+                hitRate: 0, // Would need to track hits/misses for this
+                oldestEntryAge: now - stats.oldestEntry,
+                newestEntryAge: now - stats.newestEntry
+            };
+        } catch (error) {
+            console.error('Cache health metrics error:', error);
+            return {
+                totalEntries: 0,
+                totalSize: 0,
+                averageEntrySize: 0,
+                hitRate: 0,
+                oldestEntryAge: 0,
+                newestEntryAge: 0
+            };
+        }
+    }
 }
