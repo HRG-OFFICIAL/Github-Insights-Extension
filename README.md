@@ -43,6 +43,18 @@ A comprehensive VS Code extension that provides GitHub repository analytics and 
 3. Search for "GitHub Insights Dashboard"
 4. Click Install
 
+### From VSIX File
+1. Download the latest `.vsix` file from the `dist/` folder
+2. Open VS Code
+3. Go to Extensions (Ctrl+Shift+X)
+4. Click the "..." menu → "Install from VSIX..."
+5. Select the downloaded `.vsix` file
+
+**Or from command line (run from project root directory):**
+   ```bash
+code --install-extension dist/github-insights-dashboard-1.0.0.vsix
+```
+
 ### From Source
 1. Clone this repository
 2. Open in VS Code
@@ -63,7 +75,7 @@ A comprehensive VS Code extension that provides GitHub repository analytics and 
 ### 3. Set GitHub Token (Optional)
 - For private repositories or higher rate limits
 - Press `Ctrl+Shift+P` and type "GitHub Insights: Set GitHub Token"
-- Enter your GitHub Personal Access Token
+   - Enter your GitHub Personal Access Token
 
 ### 4. Test the Extension
 - Use "Test with Public Repository" command to test with microsoft/vscode
@@ -266,6 +278,12 @@ github-insights-dashboard/
 ## 🐛 Troubleshooting
 
 ### Common Issues
+
+#### "ENOENT: no such file or directory" when installing VSIX
+- **Solution**: Run the installation command from the project root directory, not from the `dist/` folder
+- **Correct command**: `code --install-extension dist/github-insights-dashboard-1.0.0.vsix`
+- **Wrong location**: Don't run from inside the `dist/` folder
+- **Alternative**: Use VS Code UI: Extensions → "..." → "Install from VSIX..."
 
 #### "No GitHub repository detected"
 - Ensure you're in a workspace folder with a git repository
