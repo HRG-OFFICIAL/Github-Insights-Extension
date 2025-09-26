@@ -7,8 +7,27 @@ export interface ChartData {
         borderColor?: string | string[];
         borderWidth?: number;
         fill?: boolean;
+        tension?: number;
     }[];
 }
+
+// Modern Semantic Color Palette
+const chartColors = {
+    primary: 'rgba(37, 99, 235, 0.8)',      // Blue 600
+    primaryLight: 'rgba(37, 99, 235, 0.1)', // Blue 600 light
+    success: 'rgba(22, 163, 74, 0.8)',      // Green 600
+    successLight: 'rgba(22, 163, 74, 0.1)', // Green 600 light
+    danger: 'rgba(220, 38, 38, 0.8)',       // Red 600
+    dangerLight: 'rgba(220, 38, 38, 0.1)',  // Red 600 light
+    warning: 'rgba(245, 158, 11, 0.8)',     // Amber 500
+    warningLight: 'rgba(245, 158, 11, 0.1)', // Amber 500 light
+    info: 'rgba(14, 165, 233, 0.8)',        // Cyan 500
+    infoLight: 'rgba(14, 165, 233, 0.1)',   // Cyan 500 light
+    purple: 'rgba(139, 92, 246, 0.8)',      // Purple 500
+    orange: 'rgba(249, 115, 22, 0.8)',      // Orange 500
+    gold: 'rgba(255, 215, 0, 0.8)',         // Gold for stars
+    goldLight: 'rgba(255, 215, 0, 0.1)'     // Gold light
+};
 
 export interface CommitFrequencyData {
     dates: string[];
@@ -22,14 +41,15 @@ export class ChartManager {
         
         return {
             labels: sortedEntries.map(([date]) => date),
-            datasets: [{
-                label: 'Commits',
-                data: sortedEntries.map(([, count]) => count),
-                backgroundColor: 'rgba(0, 122, 204, 0.2)',
-                borderColor: 'rgba(0, 122, 204, 1)',
-                borderWidth: 2,
-                fill: true
-            }]
+        datasets: [{
+            label: 'Commits',
+            data: sortedEntries.map(([, count]) => count),
+            backgroundColor: chartColors.primaryLight,
+            borderColor: chartColors.primary,
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+        }]
         };
     }
 
@@ -45,16 +65,16 @@ export class ChartManager {
                     prStats.merged
                 ],
                 backgroundColor: [
-                    'rgba(255, 99, 132, 0.6)',
-                    'rgba(75, 192, 192, 0.6)',
-                    'rgba(255, 205, 86, 0.6)',
-                    'rgba(54, 162, 235, 0.6)'
+                    chartColors.danger,      // Open Issues - Red
+                    chartColors.success,     // Closed Issues - Green
+                    chartColors.warning,     // Open PRs - Amber
+                    chartColors.primary      // Merged PRs - Blue
                 ],
                 borderColor: [
-                    'rgba(255, 99, 132, 1)',
-                    'rgba(75, 192, 192, 1)',
-                    'rgba(255, 205, 86, 1)',
-                    'rgba(54, 162, 235, 1)'
+                    chartColors.danger,
+                    chartColors.success,
+                    chartColors.warning,
+                    chartColors.primary
                 ],
                 borderWidth: 1
             }]
@@ -69,9 +89,9 @@ export class ChartManager {
             datasets: [{
                 label: 'Contributions',
                 data: top10.map(c => c.contributions),
-                backgroundColor: 'rgba(0, 122, 204, 0.6)',
-                borderColor: 'rgba(0, 122, 204, 1)',
-                borderWidth: 1
+                backgroundColor: chartColors.info,
+                borderColor: chartColors.info,
+                borderWidth: 2
             }]
         };
     }
@@ -83,14 +103,14 @@ export class ChartManager {
                 label: 'Count',
                 data: [stars, forks],
                 backgroundColor: [
-                    'rgba(255, 215, 0, 0.6)',
-                    'rgba(0, 122, 204, 0.6)'
+                    chartColors.gold,        // Stars - Gold
+                    chartColors.primary      // Forks - Blue
                 ],
                 borderColor: [
-                    'rgba(255, 215, 0, 1)',
-                    'rgba(0, 122, 204, 1)'
+                    chartColors.gold,
+                    chartColors.primary
                 ],
-                borderWidth: 1
+                borderWidth: 2
             }]
         };
     }
