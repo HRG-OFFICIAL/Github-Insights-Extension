@@ -127,9 +127,13 @@ export class GitHubAPI {
             case 429:
                 return 'Too many requests. Please wait before trying again.';
             case 500:
+                return 'GitHub server error. Please try again later.';
             case 502:
+                return 'GitHub service temporarily unavailable. Please try again in a few minutes.';
             case 503:
-                return 'GitHub API is temporarily unavailable. Please try again later.';
+                return 'GitHub service is overloaded. Please try again later.';
+            case 504:
+                return 'GitHub gateway timeout. Please try again.';
             default:
                 return `GitHub API error (${statusCode}). Please try again later.`;
         }
