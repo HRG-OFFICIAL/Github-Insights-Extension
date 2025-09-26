@@ -1,0 +1,193 @@
+{
+  "repository": {
+    "name": "vscode-extension-sample",
+    "fullName": "microsoft/vscode-extension-samples",
+    "owner": "microsoft",
+    "description": "Sample code illustrating the VS Code extension API.",
+    "stars": 1234,
+    "forks": 567,
+    "openIssues": 23,
+    "topics": ["vscode", "extension", "typescript", "javascript"],
+    "defaultBranch": "main",
+    "language": "TypeScript",
+    "createdAt": "2016-01-15T10:30:00Z",
+    "updatedAt": "2024-01-15T14:22:00Z"
+  },
+  "commits": [
+    {
+      "sha": "a1b2c3d4e5f6789012345678901234567890abcd",
+      "message": "feat: add new dashboard feature",
+      "author": "alice",
+      "date": "2024-01-15T10:30:00Z",
+      "url": "https://github.com/microsoft/vscode-extension-samples/commit/a1b2c3d4e5f6789012345678901234567890abcd"
+    },
+    {
+      "sha": "b2c3d4e5f6789012345678901234567890abcdef",
+      "message": "fix: resolve chart rendering issue",
+      "author": "bob",
+      "date": "2024-01-14T15:45:00Z",
+      "url": "https://github.com/microsoft/vscode-extension-samples/commit/b2c3d4e5f6789012345678901234567890abcdef"
+    },
+    {
+      "sha": "c3d4e5f6789012345678901234567890abcdef12",
+      "message": "docs: update README with installation instructions",
+      "author": "charlie",
+      "date": "2024-01-13T09:15:00Z",
+      "url": "https://github.com/microsoft/vscode-extension-samples/commit/c3d4e5f6789012345678901234567890abcdef12"
+    }
+  ],
+  "contributors": [
+    {
+      "login": "alice",
+      "contributions": 45,
+      "avatarUrl": "https://github.com/alice.png",
+      "htmlUrl": "https://github.com/alice"
+    },
+    {
+      "login": "bob",
+      "contributions": 32,
+      "avatarUrl": "https://github.com/bob.png",
+      "htmlUrl": "https://github.com/bob"
+    },
+    {
+      "login": "charlie",
+      "contributions": 28,
+      "avatarUrl": "https://github.com/charlie.png",
+      "htmlUrl": "https://github.com/charlie"
+    },
+    {
+      "login": "diana",
+      "contributions": 21,
+      "avatarUrl": "https://github.com/diana.png",
+      "htmlUrl": "https://github.com/diana"
+    },
+    {
+      "login": "eve",
+      "contributions": 18,
+      "avatarUrl": "https://github.com/eve.png",
+      "htmlUrl": "https://github.com/eve"
+    }
+  ],
+  "issues": [
+    {
+      "number": 123,
+      "title": "Dashboard not loading in dark theme",
+      "state": "open",
+      "createdAt": "2024-01-10T14:30:00Z",
+      "closedAt": null,
+      "author": "alice",
+      "labels": ["bug", "ui"],
+      "htmlUrl": "https://github.com/microsoft/vscode-extension-samples/issues/123"
+    },
+    {
+      "number": 122,
+      "title": "Add support for private repositories",
+      "state": "closed",
+      "createdAt": "2024-01-08T10:15:00Z",
+      "closedAt": "2024-01-12T16:45:00Z",
+      "author": "bob",
+      "labels": ["enhancement", "feature"],
+      "htmlUrl": "https://github.com/microsoft/vscode-extension-samples/issues/122"
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 45,
+      "title": "Implement caching system",
+      "state": "merged",
+      "createdAt": "2024-01-12T11:20:00Z",
+      "closedAt": "2024-01-14T09:30:00Z",
+      "mergedAt": "2024-01-14T09:30:00Z",
+      "author": "charlie",
+      "htmlUrl": "https://github.com/microsoft/vscode-extension-samples/pull/45",
+      "reviewComments": 3,
+      "commits": 8,
+      "additions": 156,
+      "deletions": 23
+    },
+    {
+      "number": 44,
+      "title": "Fix memory leak in webview",
+      "state": "open",
+      "createdAt": "2024-01-11T16:45:00Z",
+      "closedAt": null,
+      "mergedAt": null,
+      "author": "diana",
+      "htmlUrl": "https://github.com/microsoft/vscode-extension-samples/pull/44",
+      "reviewComments": 1,
+      "commits": 2,
+      "additions": 45,
+      "deletions": 12
+    }
+  ],
+  "releases": [
+    {
+      "tagName": "v1.2.0",
+      "name": "Version 1.2.0",
+      "publishedAt": "2024-01-10T12:00:00Z",
+      "htmlUrl": "https://github.com/microsoft/vscode-extension-samples/releases/tag/v1.2.0",
+      "prerelease": false,
+      "draft": false
+    },
+    {
+      "tagName": "v1.1.0",
+      "name": "Version 1.1.0",
+      "publishedAt": "2023-12-15T10:30:00Z",
+      "htmlUrl": "https://github.com/microsoft/vscode-extension-samples/releases/tag/v1.1.0",
+      "prerelease": false,
+      "draft": false
+    }
+  ],
+  "commitFrequency": {
+    "2024-01-01": 5,
+    "2024-01-02": 3,
+    "2024-01-03": 7,
+    "2024-01-04": 2,
+    "2024-01-05": 4,
+    "2024-01-06": 6,
+    "2024-01-07": 1,
+    "2024-01-08": 8,
+    "2024-01-09": 3,
+    "2024-01-10": 5,
+    "2024-01-11": 4,
+    "2024-01-12": 6,
+    "2024-01-13": 2,
+    "2024-01-14": 7,
+    "2024-01-15": 3
+  },
+  "issueStats": {
+    "open": 15,
+    "closed": 108,
+    "averageResolutionTime": 3.2
+  },
+  "prStats": {
+    "open": 8,
+    "closed": 12,
+    "merged": 45,
+    "averageReviewTime": 1.8
+  },
+  "contributorStats": {
+    "total": 25,
+    "topContributors": [
+      {
+        "login": "alice",
+        "contributions": 45,
+        "avatarUrl": "https://github.com/alice.png",
+        "htmlUrl": "https://github.com/alice"
+      },
+      {
+        "login": "bob",
+        "contributions": 32,
+        "avatarUrl": "https://github.com/bob.png",
+        "htmlUrl": "https://github.com/bob"
+      },
+      {
+        "login": "charlie",
+        "contributions": 28,
+        "avatarUrl": "https://github.com/charlie.png",
+        "htmlUrl": "https://github.com/charlie"
+      }
+    ],
+    "busFactor": 3
+  }
+}

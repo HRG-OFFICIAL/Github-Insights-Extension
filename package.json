@@ -1,0 +1,142 @@
+{
+  "name": "github-insights-dashboard",
+  "displayName": "GitHub Insights Dashboard",
+  "description": "Comprehensive GitHub repository analytics and insights directly in VS Code",
+  "version": "1.0.0",
+  "publisher": "github-insights",
+  "author": "GitHub Insights Team",
+  "license": "MIT",
+  "homepage": "https://github.com/github-insights/github-insights-dashboard#readme",
+  "readme": "README.md",
+  "galleryBanner": {
+    "color": "#2563eb",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/github-insights/github-insights-dashboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/github-insights/github-insights-dashboard/issues"
+  },
+  "keywords": [
+    "github",
+    "analytics",
+    "insights",
+    "dashboard",
+    "repository",
+    "statistics",
+    "metrics",
+    "vscode",
+    "extension"
+  ],
+  "categories": [
+    "Other",
+    "Visualization",
+    "Data Science"
+  ],
+  "engines": {
+    "vscode": "^1.104.0"
+  },
+  "main": "./out/extension.js",
+  "dependencies": {
+    "html2canvas": "^1.4.1",
+    "jspdf": "^3.0.3"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "githubInsights.test",
+        "title": "Test GitHub Insights"
+      },
+      {
+        "command": "githubInsights.showDashboard",
+        "title": "Show GitHub Insights",
+        "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.setToken",
+        "title": "Set GitHub Token",
+        "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.refresh",
+        "title": "Refresh Insights",
+        "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.testPublicRepo",
+        "title": "Test with Public Repository",
+        "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.clearCache",
+        "title": "Clear Cache",
+        "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.exportCsv",
+        "title": "Export CSV",
+        "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.exportHtml",
+        "title": "Export HTML Report",
+        "category": "GitHub Insights"
+      }
+    ],
+    "configuration": {
+      "title": "GitHub Insights Dashboard",
+      "properties": {
+        "githubInsights.cacheTTL": {
+          "type": "number",
+          "default": 900000,
+          "description": "Cache TTL in milliseconds (15 minutes by default)",
+          "minimum": 60000
+        },
+        "githubInsights.exportFolder": {
+          "type": "string",
+          "default": "",
+          "description": "Default folder for exporting reports (uses workspace folder if empty)"
+        },
+        "githubInsights.defaultRangeDays": {
+          "type": "number",
+          "default": 30,
+          "description": "Default date range for analytics in days",
+          "minimum": 7,
+          "maximum": 365
+        }
+      }
+    }
+  },
+  "activationEvents": [
+    "onCommand:githubInsights.test",
+    "onCommand:githubInsights.showDashboard",
+    "onCommand:githubInsights.setToken",
+    "onCommand:githubInsights.refresh",
+    "onCommand:githubInsights.testPublicRepo",
+    "onCommand:githubInsights.clearCache",
+    "onCommand:githubInsights.exportCsv",
+    "onCommand:githubInsights.exportHtml"
+  ],
+  "scripts": {
+    "compile": "tsc",
+    "watch": "tsc -w",
+    "clean": "rimraf out dist",
+    "build": "npm run clean && npm run compile",
+    "package": "node scripts/package.js",
+    "publish": "vsce publish",
+    "test": "node scripts/test-extension.js",
+    "dev": "node scripts/dev.js",
+    "lint": "echo 'No linter configured'",
+    "prepackage": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.5.2",
+    "@types/vscode": "^1.104.0",
+    "typescript": "^5.9.2",
+    "@vscode/vsce": "^2.19.0",
+    "rimraf": "^5.0.5"
+  }
+}
