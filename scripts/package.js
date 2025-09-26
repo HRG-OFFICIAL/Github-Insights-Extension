@@ -14,7 +14,7 @@ try {
   
   // Package
   console.log('📦 Packaging...');
-  execSync('vsce package', { stdio: 'inherit' });
+  execSync('vsce package', { stdio: 'pipe' });
   
   // Create dist directory if it doesn't exist
   const distDir = path.join(__dirname, '..', 'dist');
@@ -30,8 +30,13 @@ try {
     const sourcePath = path.join(__dirname, '..', vsixFile);
     const destPath = path.join(distDir, vsixFile);
     
+    // Get file size
+    const stats = fs.statSync(sourcePath);
+    const fileSizeKB = (stats.size / 1024).toFixed(2);
+    
     fs.renameSync(sourcePath, destPath);
     console.log(`✅ Moved ${vsixFile} to dist/`);
+    console.log(`📦 Packaged: ${destPath} (${vsixFiles.length} files, ${fileSizeKB} KB)`);
   } else {
     console.log('❌ No .vsix file found');
   }
