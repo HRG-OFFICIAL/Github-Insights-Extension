@@ -445,6 +445,53 @@ export class GitHubInsightsExtension {
             this.currentPanel.dispose();
         }
     }
+
+    /**
+     * Get extension health metrics
+     */
+    public async getHealthMetrics(): Promise<{
+        cacheSize: number;
+        cacheEntries: number;
+        lastRefresh: number;
+        isTokenSet: boolean;
+        currentRepo: string | null;
+    }> {
+        try {
+            const cacheStats = await this.cacheManager.getStats();
+            const isTokenSet = !!(await this.context.secrets.get('githubToken'));
+            
+            // Get current repository info
+            let currentRepo: string | null = null;
+            try {
+                const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
+                if (workspaceFolder) {
+                    const repoInfo = await this.detectRepository(workspaceFolder.uri.fsPath);
+                    if (repoInfo) {
+                        currentRepo = `${repoInfo.owner}/${repoInfo.name}`;
+                    }
+                }
+            } catch (error) {
+                // Repository detection failed, currentRepo remains null
+            }
+            
+            return {
+                cacheSize: cacheStats.totalSize,
+                cacheEntries: cacheStats.totalEntries,
+                lastRefresh: cacheStats.newestEntry,
+                isTokenSet,
+                currentRepo
+            };
+        } catch (error) {
+            console.error('Error getting health metrics:', error);
+            return {
+                cacheSize: 0,
+                cacheEntries: 0,
+                lastRefresh: 0,
+                isTokenSet: false,
+                currentRepo: null
+            };
+        }
+    }
 }
 
 let extension: GitHubInsightsExtension;
