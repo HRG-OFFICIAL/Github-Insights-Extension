@@ -62,8 +62,8 @@ jobs:
       run: |
         # Simple spell check using grep for common typos
         echo "Running basic spell check..."
-        # Check for common typos in markdown files
-        if grep -i -r "recieve\|seperate\|occured\|definately\|teh\|adn\|taht" --include="*.md" .; then
+        # Check for common typos in markdown files (excluding node_modules)
+        if grep -i -r "recieve\|seperate\|occured\|definately\|teh\|adn\|taht" --include="*.md" . --exclude-dir=node_modules; then
           echo "Found potential typos in documentation!"
           exit 1
         fi
@@ -92,7 +92,7 @@ jobs:
       run: |
         # Create basic documentation structure
         mkdir -p docs
-        cp README.md docs/
+        cp readme.md docs/
         echo "Documentation structure created"
 
   docs-deploy:

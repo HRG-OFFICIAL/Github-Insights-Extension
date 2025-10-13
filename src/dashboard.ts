@@ -500,7 +500,6 @@ export function generateDashboardHTML(
     <div class="container">
         <div class="header">
             <h1>GitHub Insights Dashboard</h1>
-            <p>Advanced repository analytics for VS Code</p>
             <div class="repo-info">
                 <span class="live-indicator"></span>
                 <strong>Live Data:</strong> ${repoFullName}
