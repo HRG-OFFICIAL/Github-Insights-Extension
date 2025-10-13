@@ -254,7 +254,7 @@ export class ExportManager {
             overflow: hidden;
         }
         .header {
-            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); 
+            background: linear-gradient(135deg, #121212 0%, #242424 100%); 
             color: white;
             padding: 40px;
             text-align: center;
@@ -286,11 +286,27 @@ export class ExportManager {
             margin: 30px 0; 
         }
         .metric-card { 
-            background: #f7fafc; 
+            background: #ffffff; 
             padding: 25px; 
-            border-radius: 10px; 
-            border-left: 4px solid #3b82f6; 
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
+            border-radius: 12px; 
+            border: 1px solid #e5e7eb; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1); 
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #121212 0%, #242424 100%);
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1), 0 3px 6px rgba(0, 0, 0, 0.08);
         }
         .metric-card h3 { 
             margin: 0 0 20px 0; 
@@ -304,15 +320,21 @@ export class ExportManager {
         }
         .number { 
             font-weight: bold; 
-            color: #3b82f6; 
+            color: #242424; 
             font-size: 1.1em; 
         }
         .chart-container { 
             margin: 30px 0; 
-            padding: 20px; 
+            padding: 25px; 
             background: white;
-            border-radius: 10px; 
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
+            border-radius: 12px; 
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1); 
+            transition: all 0.2s ease;
+        }
+        .chart-container:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06);
         }
         .chart-container h3 { 
             margin: 0 0 20px 0; 
@@ -328,9 +350,15 @@ export class ExportManager {
         }
         .chart-wrapper {
             background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+        .chart-wrapper:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06);
         }
         .chart-wrapper canvas {
             max-height: 300px;
@@ -358,16 +386,16 @@ export class ExportManager {
             flex-direction: column;
             align-items: center;
             padding: 20px;
-            background: transparent;
-            border: 2px solid #000000;
+            background: #ffffff;
+            border: 2px solid #d0d7de;
             border-radius: 12px;
             text-align: center;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .contributor-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(9, 105, 218, 0.15);
+            border-color: #0969da;
         }
         @media (prefers-color-scheme: dark) {
             .contributor-card {
@@ -389,22 +417,22 @@ export class ExportManager {
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); 
         }
         .contributor-avatar { 
-            width: 40px; 
-            height: 40px; 
+            width: 32px; 
+            height: 32px; 
             border-radius: 50%; 
-            margin-right: 15px; 
-            background: #e2e8f0; 
+            margin-right: 12px; 
+            background: #3b82f6; 
         }
         .contributor-info { 
             flex: 1; 
         }
         .contributor-name { 
-            font-weight: 600;
-            color: #2d3748; 
+            font-weight: bold;
+            color: #24292f; 
             margin-bottom: 5px; 
         }
         .contributor-contribs { 
-            color: #718096; 
+            color: #656d76; 
             font-size: 0.9em; 
         }
         .status-indicator { 
@@ -430,7 +458,6 @@ export class ExportManager {
     <div class="container">
         <div class="header">
             <h1>GitHub Insights Report</h1>
-            <p>Comprehensive repository analytics and insights</p>
             <div class="repo-info">
                 <strong><i class="fas fa-code-branch"></i> Repository:</strong> ${repoFullName}<br>
                 <strong><i class="fas fa-calendar"></i> Generated:</strong> ${new Date().toLocaleString()}
@@ -530,17 +557,17 @@ export class ExportManager {
                 
                     <div class="chart-container">
                 <h3><i class="fas fa-users"></i> Top Contributors</h3>
-                <div class="contributor-list">
+                <div class="contributor-cards">
                     ${data.contributorStats.topContributors
                       .map(
                         (contrib) => `
-                        <div class="contributor-item">
+                        <div class="contributor-card">
                             <div class="contributor-avatar" style="background-image: url('${contrib.avatar}'); background-size: cover;"></div>
                             <div class="contributor-info">
                                 <div class="contributor-name">${contrib.login}</div>
                                 <div class="contributor-contribs">${contrib.contributions} contributions</div>
+                            </div>
                         </div>
-                    </div>
                     `
                       )
                       .join("")}
