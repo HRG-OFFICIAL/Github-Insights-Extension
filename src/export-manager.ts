@@ -1,20 +1,77 @@
-import * as vscode from 'vscode';
-import * as fs from 'fs';
-import * as path from 'path';
-import { ProcessedRepositoryData } from './data-processor';
+import * as vscode from "vscode";
+import * as fs from "fs";
+import * as path from "path";
+import { ProcessedRepositoryData } from "./data-processor";
 
 export class ExportManager {
-    static async exportToCSV(data: ProcessedRepositoryData, owner: string, repo: string): Promise<string> {
-        try {
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  static async exportToJSON(
+    data: ProcessedRepositoryData,
+    _owner: string,
+    _repo: string
+  ): Promise<string> {
+    try {
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const filename = `${_owner}-${_repo}-insights-${timestamp}.json`;
+
+      const config = vscode.workspace.getConfiguration("githubInsights");
+      const exportFolder =
+        config.get<string>("exportFolder") ||
+        vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ||
+        "";
+      if (!exportFolder) {
+        throw new Error(
+          "No export folder configured. Please set a workspace folder or configure the export folder in settings."
+        );
+      }
+      if (!fs.existsSync(exportFolder)) {
+        fs.mkdirSync(exportFolder, { recursive: true });
+      }
+      const filePath = path.join(exportFolder, filename);
+      fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
+
+      vscode.window
+        .showInformationMessage(
+          `JSON exported successfully: ${filename}`,
+          "Open Folder"
+        )
+        .then((selection) => {
+          if (selection === "Open Folder") {
+            vscode.commands.executeCommand(
+              "revealFileInOS",
+              vscode.Uri.file(exportFolder)
+            );
+          }
+        });
+
+      return filePath;
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
+      vscode.window.showErrorMessage(`Failed to export JSON: ${errorMessage}`);
+      throw error;
+    }
+  }
+
+  static async exportToCSV(
+    data: ProcessedRepositoryData,
+    owner: string,
+    repo: string
+  ): Promise<string> {
+    try {
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
             const filename = `${owner}-${repo}-insights-${timestamp}.csv`;
             
             // Get export folder from settings
-            const config = vscode.workspace.getConfiguration('githubInsights');
-            const exportFolder = config.get<string>('exportFolder') || vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || '';
+      const config = vscode.workspace.getConfiguration("githubInsights");
+      const exportFolder =
+        config.get<string>("exportFolder") ||
+        vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ||
+        "";
             
             if (!exportFolder) {
-                throw new Error('No export folder configured. Please set a workspace folder or configure the export folder in settings.');
+        throw new Error(
+          "No export folder configured. Please set a workspace folder or configure the export folder in settings."
+        );
             }
             
             // Ensure export folder exists
@@ -24,100 +81,56 @@ export class ExportManager {
             
             const filePath = path.join(exportFolder, filename);
         
-        // Prepare CSV data
-        const csvLines: string[] = [];
-        
-        // Header
-        csvLines.push('GitHub Insights Dashboard Export');
-        csvLines.push(`Repository: ${data.repository.fullName}`);
-        csvLines.push(`Generated: ${new Date().toISOString()}`);
-        csvLines.push('');
-        
-        // Repository Information
-        csvLines.push('Repository Information');
-        csvLines.push('Field,Value');
-        csvLines.push(`Name,${data.repository.name}`);
-        csvLines.push(`Full Name,${data.repository.fullName}`);
-        csvLines.push(`Owner,${data.repository.owner}`);
-        csvLines.push(`Description,"${data.repository.description}"`);
-        csvLines.push(`Language,${data.repository.language}`);
-        csvLines.push(`Default Branch,${data.repository.defaultBranch}`);
-        csvLines.push(`Stars,${data.repository.stars}`);
-        csvLines.push(`Forks,${data.repository.forks}`);
-        csvLines.push(`Open Issues,${data.repository.openIssues}`);
-        csvLines.push(`Watchers,${data.repository.watchers}`);
-        csvLines.push(`Created,${data.repository.createdAt}`);
-        csvLines.push(`Updated,${data.repository.updatedAt}`);
-        csvLines.push('');
-        
-        // Issues & PRs
-        csvLines.push('Issues & Pull Requests');
-        csvLines.push('Type,Open,Closed,Average Time (days)');
-        csvLines.push(`Issues,${data.issueStats.open},${data.issueStats.closed},${data.issueStats.averageResolutionTime.toFixed(1)}`);
-        csvLines.push(`Pull Requests,${data.prStats.open},${data.prStats.merged},${data.prStats.averageReviewTime.toFixed(1)}`);
-        csvLines.push('');
-        
-        // Contributors
-        csvLines.push('Contributors');
-        csvLines.push('Total Contributors,Bus Factor');
-        csvLines.push(`${data.contributorStats.total},${data.contributorStats.busFactor}`);
-        csvLines.push('');
-        csvLines.push('Top Contributors');
-        csvLines.push('Rank,Username,Contributions');
-        data.contributorStats.topContributors.forEach((contributor, index) => {
-            csvLines.push(`${index + 1},${contributor.login},${contributor.contributions}`);
-        });
-        csvLines.push('');
-        
-        // Commit Frequency
-        csvLines.push('Commit Frequency (Last 30 Days)');
-        csvLines.push('Date,Commits');
-        Object.entries(data.commitFrequency).forEach(([date, count]) => {
-            csvLines.push(`${date},${count}`);
-        });
-        csvLines.push('');
-        
-        // Summary Statistics
-        const totalCommits = Object.values(data.commitFrequency).reduce((sum, count) => sum + count, 0);
-        const activeDays = Object.keys(data.commitFrequency).length;
-        
-        csvLines.push('Summary Statistics');
-        csvLines.push('Metric,Value');
-        csvLines.push(`Total Commits (30 days),${totalCommits}`);
-        csvLines.push(`Active Days (30 days),${activeDays}`);
-        csvLines.push(`Average Commits per Day,${(totalCommits / Math.max(activeDays, 1)).toFixed(2)}`);
-        csvLines.push(`Commit Frequency,${activeDays > 20 ? 'High' : activeDays > 10 ? 'Medium' : 'Low'}`);
-        
-            // Write file
-            const csvContent = csvLines.join('\n');
-            fs.writeFileSync(filePath, csvContent, 'utf8');
-            
-            vscode.window.showInformationMessage(`CSV exported successfully: ${filename}`, 'Open Folder')
-                .then(selection => {
-                    if (selection === 'Open Folder') {
-                        vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(exportFolder));
+      // Generate CSV content
+      const csvContent = this.generateCSV(data);
+
+      // Write CSV file with BOM for proper UTF-8 encoding
+      fs.writeFileSync(filePath, "\uFEFF" + csvContent, "utf8");
+
+      // Show success message
+      vscode.window
+        .showInformationMessage(
+          `CSV exported successfully: ${filename}`,
+          "Open Folder"
+        )
+        .then((selection) => {
+          if (selection === "Open Folder") {
+            vscode.commands.executeCommand(
+              "revealFileInOS",
+              vscode.Uri.file(exportFolder)
+            );
                     }
                 });
             
             return filePath;
         } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
             vscode.window.showErrorMessage(`Failed to export CSV: ${errorMessage}`);
             throw error;
         }
     }
 
-    static async exportToHTML(data: ProcessedRepositoryData, owner: string, repo: string): Promise<string> {
-        try {
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  static async exportToHTML(
+    data: ProcessedRepositoryData,
+    owner: string,
+    repo: string
+  ): Promise<string> {
+    try {
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
             const filename = `${owner}-${repo}-insights-${timestamp}.html`;
             
             // Get export folder from settings
-            const config = vscode.workspace.getConfiguration('githubInsights');
-            const exportFolder = config.get<string>('exportFolder') || vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || '';
+      const config = vscode.workspace.getConfiguration("githubInsights");
+      const exportFolder =
+        config.get<string>("exportFolder") ||
+        vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ||
+        "";
             
             if (!exportFolder) {
-                throw new Error('No export folder configured. Please set a workspace folder or configure the export folder in settings.');
+        throw new Error(
+          "No export folder configured. Please set a workspace folder or configure the export folder in settings."
+        );
             }
             
             // Ensure export folder exists
@@ -127,35 +140,59 @@ export class ExportManager {
             
             const filePath = path.join(exportFolder, filename);
             
-            // Generate professional HTML content optimized for PDF
-            const htmlContent = this.generateProfessionalHTML(data, owner, repo);
+      // Generate professional HTML content with external dependencies
+      const htmlContent = this.generateProfessionalHTML(data);
             
             // Write HTML file
-            fs.writeFileSync(filePath, htmlContent, 'utf8');
+      fs.writeFileSync(filePath, htmlContent, "utf8");
             
             // Show success message
-            vscode.window.showInformationMessage(
-                'Professional HTML report generated! Open the file in your browser to view interactive visualizations.',
-                'Open File'
-            ).then(selection => {
-                if (selection === 'Open File') {
-                    vscode.commands.executeCommand('vscode.open', vscode.Uri.file(filePath));
+      vscode.window
+        .showInformationMessage(
+          "Professional HTML report generated! Open the file in your browser to view interactive visualizations.",
+          "Open File"
+        )
+        .then((selection) => {
+          if (selection === "Open File") {
+            vscode.commands.executeCommand(
+              "vscode.open",
+              vscode.Uri.file(filePath)
+            );
                 }
             });
             
             return filePath;
         } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
             vscode.window.showErrorMessage(`Failed to export HTML: ${errorMessage}`);
             throw error;
         }
     }
 
-    private static generateProfessionalHTML(data: ProcessedRepositoryData, owner: string, repo: string): string {
-        const totalCommits = Object.values(data.commitFrequency).reduce((sum, count) => sum + count, 0);
+  private static generateProfessionalHTML(
+    data: ProcessedRepositoryData
+  ): string {
+    const escapeHtml = (input: string) =>
+      input
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    const repoFullName = escapeHtml(data.repository.fullName);
+    const repoDescription = escapeHtml(
+      data.repository.description || "No description available"
+    );
+    const totalCommits = Object.values(data.commitFrequency).reduce(
+      (sum, count) => sum + count,
+      0
+    );
         const activeDays = Object.keys(data.commitFrequency).length;
         const avgCommitsPerDay = totalCommits / Math.max(activeDays, 1);
-        const commitFrequency = activeDays > 20 ? 'High' : activeDays > 10 ? 'Medium' : 'Low';
+    const commitFrequency =
+      activeDays > 20 ? "High" : activeDays > 10 ? "Medium" : "Low";
         
         // Prepare chart data
         const commitData = Object.entries(data.commitFrequency)
@@ -164,12 +201,26 @@ export class ExportManager {
         
         const contributorData = data.contributorStats.topContributors.slice(0, 10);
         const issuesData = [
-            { label: 'Open Issues', value: data.issueStats.open, color: '#dc2626' },   // red-600
-            { label: 'Closed Issues', value: data.issueStats.closed, color: '#16a34a' } // green-600
+      { label: "Open Issues", value: data.issueStats.open, color: "#dc2626" },
+      {
+        label: "Closed Issues",
+        value: data.issueStats.closed,
+        color: "#16a34a",
+      },
         ];
         const prData = [
-            { label: 'Open PRs', value: data.prStats.open, color: '#f59e0b' },         // amber-500
-            { label: 'Merged PRs', value: data.prStats.merged, color: '#2563eb' }      // blue-600
+      { label: "Open PRs", value: data.prStats.open, color: "#f59e0b" },
+      { label: "Merged PRs", value: data.prStats.merged, color: "#2563eb" },
+    ];
+    const issuesAndPRsData = [
+      { label: "Open Issues", value: data.issueStats.open, color: "#dc2626" },
+      {
+        label: "Closed Issues",
+        value: data.issueStats.closed,
+        color: "#16a34a",
+      },
+      { label: "Open PRs", value: data.prStats.open, color: "#f59e0b" },
+      { label: "Merged PRs", value: data.prStats.merged, color: "#2563eb" },
         ];
         
         return `<!DOCTYPE html>
@@ -177,635 +228,544 @@ export class ExportManager {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitHub Insights Report - ${data.repository.fullName}</title>
+    <title>GitHub Insights Report - ${repoFullName}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @media print {
-            body { margin: 0; }
-            .no-print { display: none; }
-            .page-break { page-break-before: always; }
+            .no-print { display: none !important; }
+            body { margin: 0; padding: 20px; }
+            .container { max-width: none; }
         }
-        
-        * {
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
             margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            padding: 20px; 
+            background: #f8fafc; 
+            color: #1a202c;
             line-height: 1.6;
-            color: #333;
-            background: #fff;
-            padding: 20px;
         }
-        
         .container {
-            max-width: 800px;
+            max-width: 1200px; 
             margin: 0 auto;
             background: white;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            border-radius: 8px;
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             overflow: hidden;
         }
-        
         .header {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); 
             color: white;
             padding: 40px;
             text-align: center;
         }
-        
         .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            font-weight: 300;
+            margin: 0 0 10px 0; 
+            font-size: 2.5rem; 
+            font-weight: 700; 
         }
-        
-        .header .subtitle {
-            font-size: 1.2em;
+        .header p { 
+            margin: 0; 
+            font-size: 1.2rem; 
             opacity: 0.9;
-            margin-bottom: 20px;
         }
-        
         .repo-info {
-            background: rgba(255,255,255,0.1);
-            padding: 20px;
+            margin-top: 20px; 
+            padding: 15px; 
+            background: rgba(255, 255, 255, 0.1); 
             border-radius: 8px;
-            margin-top: 20px;
+            display: inline-block; 
         }
-        
-        .repo-name {
-            font-size: 1.5em;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-        
-        .repo-description {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-        
         .content {
             padding: 40px;
         }
-        
-        .section {
-            margin-bottom: 40px;
-        }
-        
-        .section h2 {
-            color: #1f2937;
-            font-size: 1.8em;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #2563eb;
-            position: relative;
-        }
-        
-        .section h2::after {
-            content: '';
-            position: absolute;
-            bottom: -3px;
-            left: 0;
-            width: 50px;
-            height: 3px;
-            background: #dc2626;
-        }
-        
-        .stats-grid {
+        .metrics-grid { 
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 30px; 
+            margin: 30px 0; 
         }
-        
-        .stat-card {
-            background: #f8fafc;
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-            border-left: 4px solid #2563eb;
-            transition: transform 0.2s;
+        .metric-card { 
+            background: #f7fafc; 
+            padding: 25px; 
+            border-radius: 10px; 
+            border-left: 4px solid #3b82f6; 
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
         }
-        
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        .metric-card h3 { 
+            margin: 0 0 20px 0; 
+            color: #2d3748; 
+            font-size: 1.3rem; 
+            font-weight: 600; 
         }
-        
-        .stat-number {
-            font-size: 2.5em;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 5px;
+        .metric-card p { 
+            margin: 10px 0; 
+            color: #4a5568; 
         }
-        
-        .stat-label {
-            color: #6b7280;
-            font-size: 0.9em;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+        .number { 
+            font-weight: bold; 
+            color: #3b82f6; 
+            font-size: 1.1em; 
         }
-        
-        .contributors-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
+        .chart-container { 
+            margin: 30px 0; 
+            padding: 20px; 
             background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px; 
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
         }
-        
-        .contributors-table th {
-            background: #374151;
-            color: white;
-            padding: 15px;
-            text-align: left;
+        .chart-container h3 { 
+            margin: 0 0 20px 0; 
+            color: #2d3748; 
+            font-size: 1.3rem; 
             font-weight: 600;
         }
-        
-        .contributors-table td {
-            padding: 15px;
-            border-bottom: 1px solid #ecf0f1;
-        }
-        
-        .contributors-table tr:hover {
-            background: #f8f9fa;
-        }
-        
-        .contributor-rank {
-            font-weight: 700;
-            color: #2563eb;
-            width: 50px;
-        }
-        
-        .contributor-name {
-            font-weight: 600;
-            color: #1f2937;
-        }
-        
-        .contributor-contributions {
-            text-align: right;
-            color: #6b7280;
-        }
-        
-        .activity-summary {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-        
-        .activity-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
-            border-bottom: 1px solid #ecf0f1;
-        }
-        
-        .activity-item:last-child {
-            border-bottom: none;
-        }
-        
-        .activity-label {
-            font-weight: 600;
-            color: #1f2937;
-        }
-        
-        .activity-value {
-            color: #6b7280;
-            font-weight: 500;
-        }
-        
-        .footer {
-            background: #374151;
-            color: white;
-            padding: 20px;
-            text-align: center;
-            font-size: 0.9em;
-        }
-        
-        .print-instructions {
-            background: #eff6ff;
-            border: 1px solid #2563eb;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-            text-align: center;
-        }
-        
-        .print-instructions h3 {
-            color: #1d4ed8;
-            margin-bottom: 10px;
-        }
-        
-        .print-instructions p {
-            color: #374151;
-            margin-bottom: 10px;
-        }
-        
-        .print-button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-        
-        .print-button:hover {
-            background: #1d4ed8;
-        }
-        
-        @media print {
-            .print-instructions {
-                display: none;
-            }
-        }
-        
-        .chart-container {
-            position: relative;
-            height: 300px;
-            margin: 20px 0;
-            background: white;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        
         .chart-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 20px;
+            gap: 30px;
             margin: 20px 0;
         }
-        
-        .chart-title {
-            font-size: 1.2em;
-            font-weight: 600;
-            color: #1f2937;
-            margin-bottom: 15px;
-            text-align: center;
+        .chart-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         }
-        
-        .mini-chart {
-            height: 200px;
-            margin: 10px 0;
+        .chart-wrapper canvas {
+            max-height: 300px;
+            width: 100% !important;
+            height: 300px !important;
         }
-        
-        .chart-legend {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
+        .chart-container canvas {
+            max-height: 200px;
+            width: 100% !important;
+            height: 200px !important;
+        }
+        .contributor-list { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+        }
+        .contributor-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 15px;
-            margin-top: 10px;
+            margin-top: 15px;
         }
-        
-        .legend-item {
+        .contributor-card {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 5px;
+            padding: 20px;
+            background: transparent;
+            border: 2px solid #000000;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
-        
-        .legend-color {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
+        .contributor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: #3b82f6;
+        }
+        @media (prefers-color-scheme: dark) {
+            .contributor-card {
+                background: transparent;
+                border-color: #ffffff;
+                color: #f9fafb;
+            }
+            .contributor-card:hover {
+                background: transparent;
+                border-color: #3b82f6;
+            }
+        }
+        .contributor-item { 
+            display: flex; 
+            align-items: center; 
+            padding: 15px; 
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); 
+        }
+        .contributor-avatar { 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 50%; 
+            margin-right: 15px; 
+            background: #e2e8f0; 
+        }
+        .contributor-info { 
+            flex: 1; 
+        }
+        .contributor-name { 
+            font-weight: 600;
+            color: #2d3748; 
+            margin-bottom: 5px; 
+        }
+        .contributor-contribs { 
+            color: #718096; 
+            font-size: 0.9em; 
+        }
+        .status-indicator { 
+            display: inline-block; 
+            width: 8px; 
+            height: 8px; 
+            border-radius: 50%; 
+            margin-right: 8px; 
+        }
+        .status-success { background: #48bb78; }
+        .status-warning { background: #ed8936; }
+        .status-info { background: #4299e1; }
+        .footer { 
+            text-align: center; 
+            padding: 30px; 
+            background: #f7fafc; 
+            color: #718096; 
+            border-top: 1px solid #e2e8f0; 
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>📊 GitHub Insights Report</h1>
-            <div class="subtitle">Comprehensive Repository Analytics</div>
+            <h1>GitHub Insights Report</h1>
+            <p>Comprehensive repository analytics and insights</p>
             <div class="repo-info">
-                <div class="repo-name">${data.repository.fullName}</div>
-                <div class="repo-description">${data.repository.description || 'No description available'}</div>
+                <strong><i class="fas fa-code-branch"></i> Repository:</strong> ${repoFullName}<br>
+                <strong><i class="fas fa-calendar"></i> Generated:</strong> ${new Date().toLocaleString()}
             </div>
         </div>
         
         <div class="content">
-            <div class="print-instructions no-print">
-                <h3>🖨️ Convert to PDF</h3>
-                <p>To convert this report to PDF, use your browser's print function:</p>
-                <p><strong>Ctrl+P</strong> (Windows/Linux) or <strong>Cmd+P</strong> (Mac) → Select "Save as PDF"</p>
-                <button class="print-button" onclick="window.print()">🖨️ Print / Save as PDF</button>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3><i class="fas fa-info-circle"></i> Repository Information</h3>
+                    <p><strong>Repository:</strong> ${repoFullName}</p>
+                    <p><strong>Description:</strong> ${repoDescription}</p>
+                    <p><strong>Language:</strong> ${
+                      data.repository.language
+                    }</p>
+                    <p><strong>Default Branch:</strong> ${
+                      data.repository.defaultBranch
+                    }</p>
+                    <p><strong>Created:</strong> ${new Date(
+                      data.repository.createdAt
+                    ).toLocaleDateString()}</p>
+                    <p><strong>Last Updated:</strong> ${new Date(
+                      data.repository.updatedAt
+                    ).toLocaleDateString()}</p>
             </div>
             
-            <div class="section">
-                <h2>📈 Repository Statistics</h2>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-number">${data.repository.stars.toLocaleString()}</div>
-                        <div class="stat-label">Stars</div>
+                <div class="metric-card">
+                    <h3><i class="fas fa-star"></i> Repository Stats</h3>
+                    <p><strong>Stars:</strong> <span class="number">${
+                      data.repository.stars
+                    }</span></p>
+                    <p><strong>Forks:</strong> <span class="number">${
+                      data.repository.forks
+                    }</span></p>
+                    <p><strong>Open Issues:</strong> <span class="number">${
+                      data.repository.openIssues
+                    }</span></p>
+                    <p><strong>Watchers:</strong> <span class="number">${
+                      data.repository.watchers
+                    }</span></p>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${data.repository.forks.toLocaleString()}</div>
-                        <div class="stat-label">Forks</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${data.repository.openIssues}</div>
-                        <div class="stat-label">Open Issues</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${data.repository.watchers.toLocaleString()}</div>
-                        <div class="stat-label">Watchers</div>
-                    </div>
+                
+                <div class="metric-card">
+                    <h3><i class="fas fa-bug"></i> Issues & Pull Requests</h3>
+                    <p><span class="status-indicator status-warning"></span><strong>Open Issues:</strong> <span class="number">${
+                      data.issueStats.open
+                    }</span></p>
+                    <p><span class="status-indicator status-success"></span><strong>Closed Issues:</strong> <span class="number">${
+                      data.issueStats.closed
+                    }</span></p>
+                    <p><span class="status-indicator status-info"></span><strong>Open PRs:</strong> <span class="number">${
+                      data.prStats.open
+                    }</span></p>
+                    <p><span class="status-indicator status-success"></span><strong>Merged PRs:</strong> <span class="number">${
+                      data.prStats.merged
+                    }</span></p>
+                    <p><strong>Avg Resolution Time:</strong> ${
+                      data.issueStats.averageResolutionTime
+                    } days</p>
+                    <p><strong>Avg Review Time:</strong> ${
+                      data.prStats.averageReviewTime
+                    } days</p>
+            </div>
+            
+                <div class="metric-card">
+                    <h3><i class="fas fa-users"></i> Contributors</h3>
+                    <p><strong>Total Contributors:</strong> <span class="number">${
+                      data.contributorStats.total
+                    }</span></p>
+                    <p><strong>Bus Factor:</strong> <span class="number">${
+                      data.contributorStats.busFactor
+                    }</span></p>
                 </div>
             </div>
             
-            <div class="section">
-                <h2>⚡ Activity Overview (Last 30 Days)</h2>
-                <div class="activity-summary">
-                    <div class="activity-item">
-                        <span class="activity-label">Total Commits</span>
-                        <span class="activity-value">${totalCommits}</span>
-                    </div>
-                    <div class="activity-item">
-                        <span class="activity-label">Active Days</span>
-                        <span class="activity-value">${activeDays}</span>
-                    </div>
-                    <div class="activity-item">
-                        <span class="activity-label">Average Commits per Day</span>
-                        <span class="activity-value">${avgCommitsPerDay.toFixed(2)}</span>
-                    </div>
-                    <div class="activity-item">
-                        <span class="activity-label">Commit Frequency</span>
-                        <span class="activity-value">${commitFrequency}</span>
-                    </div>
-                </div>
+            <div class="chart-container">
+                <h3><i class="fas fa-chart-line"></i> Commit Activity (Last 30 Days)</h3>
+                <p><strong>Total Commits:</strong> <span class="number">${totalCommits}</span></p>
+                <p><strong>Active Days:</strong> <span class="number">${activeDays}</span></p>
+                <p><strong>Average Commits per Day:</strong> <span class="number">${avgCommitsPerDay.toFixed(
+                  2
+                )}</span></p>
+                <p><strong>Commit Frequency:</strong> ${commitFrequency}</p>
+                <canvas id="commitChart" width="400" height="200"></canvas>
             </div>
             
-            <div class="section">
-                <h2>🐛 Issues & Pull Requests</h2>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-number">${data.issueStats.open}</div>
-                        <div class="stat-label">Open Issues</div>
+            <div class="chart-grid">
+                <div class="chart-wrapper">
+                    <h3><i class="fas fa-chart-pie"></i> Issues & PRs Overview</h3>
+                    <canvas id="issuesChart" width="400" height="300"></canvas>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${data.issueStats.closed}</div>
-                        <div class="stat-label">Closed Issues</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${data.prStats.open}</div>
-                        <div class="stat-label">Open PRs</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${data.prStats.merged}</div>
-                        <div class="stat-label">Merged PRs</div>
-                    </div>
-                </div>
-                <div class="activity-summary">
-                    <div class="activity-item">
-                        <span class="activity-label">Average Issue Resolution Time</span>
-                        <span class="activity-value">${data.issueStats.averageResolutionTime.toFixed(1)} days</span>
-                    </div>
-                    <div class="activity-item">
-                        <span class="activity-label">Average PR Review Time</span>
-                        <span class="activity-value">${data.prStats.averageReviewTime.toFixed(1)} days</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="section">
-                <h2>👥 Contributors</h2>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-number">${data.contributorStats.total}</div>
-                        <div class="stat-label">Total Contributors</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-number">${data.contributorStats.busFactor}</div>
-                        <div class="stat-label">Bus Factor</div>
+                <div class="chart-wrapper">
+                    <h3><i class="fas fa-chart-bar"></i> Top Contributors</h3>
+                    <canvas id="contributorsChart" width="400" height="300"></canvas>
                     </div>
                 </div>
                 
-                <h3 style="margin: 30px 0 20px 0; color: #2c3e50;">Top Contributors</h3>
-                <table class="contributors-table">
-                    <thead>
-                        <tr>
-                            <th>Rank</th>
-                            <th>Contributor</th>
-                            <th>Contributions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${data.contributorStats.topContributors.slice(0, 10).map((contributor, index) => `
-                            <tr>
-                                <td class="contributor-rank">#${index + 1}</td>
-                                <td class="contributor-name">${contributor.login}</td>
-                                <td class="contributor-contributions">${contributor.contributions.toLocaleString()}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-            </div>
-            
-            <div class="section">
-                <h2>📈 Visual Analytics</h2>
-                <div class="chart-grid">
                     <div class="chart-container">
-                        <div class="chart-title">📊 Commit Activity (Last 30 Days)</div>
-                        <canvas id="commitChart"></canvas>
-                    </div>
-                    <div class="chart-container">
-                        <div class="chart-title">🐛 Issues Distribution</div>
-                        <canvas id="issuesChart"></canvas>
-                        <div class="chart-legend">
-                            ${issuesData.map(item => `
-                                <div class="legend-item">
-                                    <div class="legend-color" style="background: ${item.color}"></div>
-                                    <span>${item.label}: ${item.value}</span>
-                                </div>
-                            `).join('')}
+                <h3><i class="fas fa-users"></i> Top Contributors</h3>
+                <div class="contributor-list">
+                    ${data.contributorStats.topContributors
+                      .map(
+                        (contrib) => `
+                        <div class="contributor-item">
+                            <div class="contributor-avatar" style="background-image: url('${contrib.avatar}'); background-size: cover;"></div>
+                            <div class="contributor-info">
+                                <div class="contributor-name">${contrib.login}</div>
+                                <div class="contributor-contribs">${contrib.contributions} contributions</div>
                         </div>
                     </div>
-                    <div class="chart-container">
-                        <div class="chart-title">🔀 Pull Requests Distribution</div>
-                        <canvas id="prChart"></canvas>
-                        <div class="chart-legend">
-                            ${prData.map(item => `
-                                <div class="legend-item">
-                                    <div class="legend-color" style="background: ${item.color}"></div>
-                                    <span>${item.label}: ${item.value}</span>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <div class="chart-title">👥 Top Contributors</div>
-                        <canvas id="contributorsChart"></canvas>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="section">
-                <h2>📋 Repository Details</h2>
-                <div class="activity-summary">
-                    <div class="activity-item">
-                        <span class="activity-label">Language</span>
-                        <span class="activity-value">${data.repository.language}</span>
-                    </div>
-                    <div class="activity-item">
-                        <span class="activity-label">Default Branch</span>
-                        <span class="activity-value">${data.repository.defaultBranch}</span>
-                    </div>
-                    <div class="activity-item">
-                        <span class="activity-label">Created</span>
-                        <span class="activity-value">${new Date(data.repository.createdAt).toLocaleDateString()}</span>
-                    </div>
-                    <div class="activity-item">
-                        <span class="activity-label">Last Updated</span>
-                        <span class="activity-value">${new Date(data.repository.updatedAt).toLocaleDateString()}</span>
-                    </div>
+                    `
+                      )
+                      .join("")}
                 </div>
             </div>
         </div>
         
         <div class="footer">
-            <p>Generated by GitHub Insights Dashboard VS Code Extension</p>
-            <p>Report generated on ${new Date().toLocaleString()}</p>
+            <p><i class="fas fa-code"></i> Generated by GitHub Insights Dashboard for VS Code</p>
+            <p><i class="fas fa-calendar"></i> Report generated on ${new Date().toLocaleString()}</p>
         </div>
     </div>
     
     <script>
-        // Chart.js configuration
-        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif';
-        Chart.defaults.color = '#6b7280';
-        
-        // Commit Activity Chart
+        // Wait for Chart.js to load
+        function initCharts() {
+            if (typeof Chart === 'undefined') {
+                console.warn('Chart.js not loaded, retrying...');
+                setTimeout(initCharts, 100);
+                return;
+            }
+            
+            console.log('Initializing charts...');
+            
+            // Commit frequency chart
         const commitCtx = document.getElementById('commitChart').getContext('2d');
         new Chart(commitCtx, {
             type: 'line',
             data: {
-                labels: ${JSON.stringify(commitData.map(([date]) => new Date(date).toLocaleDateString()))},
+                    labels: ${JSON.stringify(commitData.map(([date]) => date))},
                 datasets: [{
                     label: 'Commits',
-                    data: ${JSON.stringify(commitData.map(([, count]) => count))},
-                    borderColor: '#2563eb',
-                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                    borderWidth: 2,
-                    fill: true,
-                    tension: 0.4
+                        data: ${JSON.stringify(
+                          commitData.map(([, count]) => count)
+                        )},
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                    aspectRatio: 2,
                 plugins: {
-                    legend: {
-                        display: false
+                        title: {
+                            display: true,
+                            text: 'Daily Commit Activity'
                     }
                 },
                 scales: {
                     y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: 'rgba(107,114,128,0.2)'
-                        }
-                    },
-                    x: {
-                        grid: {
-                            color: 'rgba(107,114,128,0.2)'
-                        }
+                            beginAtZero: true
                     }
                 }
             }
         });
         
-        // Issues Distribution Chart
+            // Issues & PRs pie chart
         const issuesCtx = document.getElementById('issuesChart').getContext('2d');
         new Chart(issuesCtx, {
             type: 'doughnut',
             data: {
-                labels: ${JSON.stringify(issuesData.map(item => item.label))},
+                    labels: ${JSON.stringify(
+                      issuesAndPRsData.map((item) => item.label)
+                    )},
                 datasets: [{
-                    data: ${JSON.stringify(issuesData.map(item => item.value))},
-                    backgroundColor: ${JSON.stringify(issuesData.map(item => item.color))},
-                    borderWidth: 0
+                        data: ${JSON.stringify(
+                          issuesAndPRsData.map((item) => item.value)
+                        )},
+                        backgroundColor: ${JSON.stringify(
+                          issuesAndPRsData.map((item) => item.color)
+                        )}
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                    aspectRatio: 1,
                 plugins: {
-                    legend: {
-                        display: false
+                        title: {
+                            display: true,
+                            text: 'Issues & PRs Distribution'
                     }
                 }
             }
         });
         
-        // Pull Requests Distribution Chart
-        const prCtx = document.getElementById('prChart').getContext('2d');
-        new Chart(prCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ${JSON.stringify(prData.map(item => item.label))},
-                datasets: [{
-                    data: ${JSON.stringify(prData.map(item => item.value))},
-                    backgroundColor: ${JSON.stringify(prData.map(item => item.color))},
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                }
-            }
-        });
-        
-        // Contributors Chart
+            // Contributors bar chart
         const contributorsCtx = document.getElementById('contributorsChart').getContext('2d');
         new Chart(contributorsCtx, {
             type: 'bar',
             data: {
-                labels: ${JSON.stringify(contributorData.map(c => c.login))},
+                    labels: ${JSON.stringify(
+                      contributorData
+                        .slice(0, 10)
+                        .map((contrib) => contrib.login)
+                    )},
                 datasets: [{
                     label: 'Contributions',
-                    data: ${JSON.stringify(contributorData.map(c => c.contributions))},
-                    backgroundColor: '#2563eb',
-                    borderColor: '#1d4ed8',
+                        data: ${JSON.stringify(
+                          contributorData
+                            .slice(0, 10)
+                            .map((contrib) => contrib.contributions)
+                        )},
+                        backgroundColor: '#3b82f6',
+                        borderColor: '#2563eb',
                     borderWidth: 1
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                    aspectRatio: 1.5,
                 plugins: {
-                    legend: {
-                        display: false
+                        title: {
+                            display: true,
+                            text: 'Top Contributors'
                     }
                 },
                 scales: {
                     y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: 'rgba(107,114,128,0.2)'
-                        }
-                    },
-                    x: {
-                        grid: {
-                            color: 'rgba(107,114,128,0.2)'
-                        }
+                            beginAtZero: true
                     }
                 }
             }
         });
+        }
+        
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', initCharts);
     </script>
 </body>
 </html>`;
+    }
+
+  private static generateCSV(data: ProcessedRepositoryData): string {
+    const escapeCsv = (value: string | number): string => {
+      const str = String(value);
+      if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const rows: string[] = [];
+
+    // Repository Information
+    rows.push("Repository Information");
+    rows.push("Field,Value");
+    rows.push(`Repository,${escapeCsv(data.repository.fullName)}`);
+    rows.push(
+      `Description,${escapeCsv(
+        data.repository.description || "No description"
+      )}`
+    );
+    rows.push(`Language,${escapeCsv(data.repository.language)}`);
+    rows.push(`Default Branch,${escapeCsv(data.repository.defaultBranch)}`);
+    rows.push(`Stars,${escapeCsv(data.repository.stars)}`);
+    rows.push(`Forks,${escapeCsv(data.repository.forks)}`);
+    rows.push(`Open Issues,${escapeCsv(data.repository.openIssues)}`);
+    rows.push(`Watchers,${escapeCsv(data.repository.watchers)}`);
+    rows.push(
+      `Created,${escapeCsv(new Date(data.repository.createdAt).toISOString())}`
+    );
+    rows.push(
+      `Updated,${escapeCsv(new Date(data.repository.updatedAt).toISOString())}`
+    );
+    rows.push("");
+
+    // Issue Statistics
+    rows.push("Issue Statistics");
+    rows.push("Type,Count");
+    rows.push(`Open Issues,${escapeCsv(data.issueStats.open)}`);
+    rows.push(`Closed Issues,${escapeCsv(data.issueStats.closed)}`);
+    rows.push(
+      `Average Resolution Time (days),${escapeCsv(
+        data.issueStats.averageResolutionTime
+      )}`
+    );
+    rows.push("");
+
+    // Pull Request Statistics
+    rows.push("Pull Request Statistics");
+    rows.push("Type,Count");
+    rows.push(`Open PRs,${escapeCsv(data.prStats.open)}`);
+    rows.push(`Merged PRs,${escapeCsv(data.prStats.merged)}`);
+    rows.push(
+      `Average Review Time (days),${escapeCsv(data.prStats.averageReviewTime)}`
+    );
+    rows.push("");
+
+    // Contributor Statistics
+    rows.push("Contributor Statistics");
+    rows.push("Total Contributors,Bus Factor");
+    rows.push(
+      `${escapeCsv(data.contributorStats.total)},${escapeCsv(
+        data.contributorStats.busFactor
+      )}`
+    );
+    rows.push("");
+
+    // Top Contributors
+    rows.push("Top Contributors");
+    rows.push("Username,Contributions,Avatar URL");
+    data.contributorStats.topContributors.forEach((contrib) => {
+      rows.push(
+        `${escapeCsv(contrib.login)},${escapeCsv(
+          contrib.contributions
+        )},${escapeCsv(contrib.avatar)}`
+      );
+    });
+    rows.push("");
+
+    // Commit Activity (Last 30 days)
+    rows.push("Commit Activity (Last 30 Days)");
+    rows.push("Date,Commits");
+    const commitEntries = Object.entries(data.commitFrequency)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-30);
+    commitEntries.forEach(([date, count]) => {
+      rows.push(`${escapeCsv(date)},${escapeCsv(count)}`);
+    });
+
+    return rows.join("\n");
     }
 }

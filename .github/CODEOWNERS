@@ -1,0 +1,18 @@
+# Global owners
+* @github-insights-team
+
+# Source code
+src/ @github-insights-team
+
+# Documentation
+*.md @github-insights-team
+docs/ @github-insights-team
+
+# Configuration files
+package.json @github-insights-team
+tsconfig.json @github-insights-team
+.eslintrc.json @github-insights-team
+.prettierrc @github-insights-team
+
+# GitHub workflows
+.github/ @github-insights-team

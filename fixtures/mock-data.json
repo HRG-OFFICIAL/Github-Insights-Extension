@@ -1,0 +1,209 @@
+{
+  "repository": {
+    "name": "mock-repo",
+    "fullName": "mock/mock-repo",
+    "owner": "mock",
+    "description": "A mock repository for testing GitHub Insights Dashboard",
+    "stars": 42,
+    "forks": 8,
+    "openIssues": 15,
+    "topics": ["javascript", "typescript", "vscode", "extension"],
+    "defaultBranch": "main",
+    "language": "TypeScript",
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": "2024-10-14T00:00:00Z",
+    "watchers": 12
+  },
+  "commits": [
+    {
+      "sha": "abc123def456",
+      "commit": {
+        "message": "feat: add new dashboard feature",
+        "author": {
+          "name": "Alice Developer",
+          "date": "2024-10-01T10:30:00Z"
+        }
+      },
+      "author": {
+        "login": "alice",
+        "avatar_url": "https://github.com/alice.png"
+      }
+    },
+    {
+      "sha": "def456ghi789",
+      "commit": {
+        "message": "fix: resolve chart rendering issue",
+        "author": {
+          "name": "Bob Contributor",
+          "date": "2024-10-02T14:15:00Z"
+        }
+      },
+      "author": {
+        "login": "bob",
+        "avatar_url": "https://github.com/bob.png"
+      }
+    },
+    {
+      "sha": "ghi789jkl012",
+      "commit": {
+        "message": "docs: update README with new features",
+        "author": {
+          "name": "Charlie Maintainer",
+          "date": "2024-10-03T09:45:00Z"
+        }
+      },
+      "author": {
+        "login": "charlie",
+        "avatar_url": "https://github.com/charlie.png"
+      }
+    }
+  ],
+  "contributors": [
+    {
+      "login": "alice",
+      "contributions": 45,
+      "avatar_url": "https://github.com/alice.png",
+      "html_url": "https://github.com/alice"
+    },
+    {
+      "login": "bob",
+      "contributions": 32,
+      "avatar_url": "https://github.com/bob.png",
+      "html_url": "https://github.com/bob"
+    },
+    {
+      "login": "charlie",
+      "contributions": 28,
+      "avatar_url": "https://github.com/charlie.png",
+      "html_url": "https://github.com/charlie"
+    },
+    {
+      "login": "diana",
+      "contributions": 15,
+      "avatar_url": "https://github.com/diana.png",
+      "html_url": "https://github.com/diana"
+    },
+    {
+      "login": "eve",
+      "contributions": 12,
+      "avatar_url": "https://github.com/eve.png",
+      "html_url": "https://github.com/eve"
+    }
+  ],
+  "issues": [
+    {
+      "number": 1,
+      "title": "Mock Issue: Dashboard not loading properly",
+      "state": "open",
+      "created_at": "2024-10-01T00:00:00Z",
+      "closed_at": null,
+      "user": {
+        "login": "alice"
+      }
+    },
+    {
+      "number": 2,
+      "title": "Mock Issue: Chart colors need adjustment",
+      "state": "closed",
+      "created_at": "2024-10-02T00:00:00Z",
+      "closed_at": "2024-10-05T00:00:00Z",
+      "user": {
+        "login": "bob"
+      }
+    },
+    {
+      "number": 3,
+      "title": "Mock Issue: Export functionality missing",
+      "state": "open",
+      "created_at": "2024-10-03T00:00:00Z",
+      "closed_at": null,
+      "user": {
+        "login": "charlie"
+      }
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 1,
+      "title": "Mock PR: Add new chart types",
+      "state": "open",
+      "created_at": "2024-10-01T00:00:00Z",
+      "closed_at": null,
+      "merged_at": null
+    },
+    {
+      "number": 2,
+      "title": "Mock PR: Improve error handling",
+      "state": "closed",
+      "created_at": "2024-10-02T00:00:00Z",
+      "closed_at": "2024-10-05T00:00:00Z",
+      "merged_at": "2024-10-05T00:00:00Z"
+    },
+    {
+      "number": 3,
+      "title": "Mock PR: Update dependencies",
+      "state": "closed",
+      "created_at": "2024-10-03T00:00:00Z",
+      "closed_at": "2024-10-06T00:00:00Z",
+      "merged_at": null
+    }
+  ],
+  "commitFrequency": {
+    "2024-10-01": 3,
+    "2024-10-02": 5,
+    "2024-10-03": 2,
+    "2024-10-04": 4,
+    "2024-10-05": 1,
+    "2024-10-06": 6,
+    "2024-10-07": 2,
+    "2024-10-08": 3,
+    "2024-10-09": 4,
+    "2024-10-10": 2,
+    "2024-10-11": 5,
+    "2024-10-12": 3,
+    "2024-10-13": 1,
+    "2024-10-14": 4
+  },
+  "issueStats": {
+    "open": 2,
+    "closed": 1,
+    "averageResolutionTime": 3.5
+  },
+  "prStats": {
+    "open": 1,
+    "closed": 2,
+    "merged": 1,
+    "averageReviewTime": 2.8
+  },
+  "contributorStats": {
+    "total": 5,
+    "topContributors": [
+      {
+        "login": "alice",
+        "contributions": 45,
+        "avatar": "https://github.com/alice.png"
+      },
+      {
+        "login": "bob",
+        "contributions": 32,
+        "avatar": "https://github.com/bob.png"
+      },
+      {
+        "login": "charlie",
+        "contributions": 28,
+        "avatar": "https://github.com/charlie.png"
+      },
+      {
+        "login": "diana",
+        "contributions": 15,
+        "avatar": "https://github.com/diana.png"
+      },
+      {
+        "login": "eve",
+        "contributions": 12,
+        "avatar": "https://github.com/eve.png"
+      }
+    ],
+    "busFactor": 2
+  }
+}

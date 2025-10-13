@@ -8,6 +8,7 @@
   "license": "MIT",
   "homepage": "https://github.com/github-insights/github-insights-dashboard#readme",
   "readme": "README.md",
+  "icon": "logo.png",
   "galleryBanner": {
     "color": "#2563eb",
     "theme": "dark"
@@ -31,16 +32,11 @@
     "vscode",
     "extension"
   ],
-  "categories": [
-    "Other",
-    "Visualization",
-    "Data Science"
-  ],
+  "categories": ["Other", "Visualization", "Data Science"],
   "engines": {
     "vscode": "^1.104.0"
   },
   "main": "./out/extension.js",
-  "icon": "logo.png",
   "dependencies": {
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.3"
@@ -63,6 +59,11 @@
         "category": "GitHub Insights"
       },
       {
+        "command": "githubInsights.testPublicRepo",
+        "title": "Test with Public Repository",
+        "category": "GitHub Insights"
+      },
+      {
         "command": "githubInsights.clearCache",
         "title": "Clear Cache",
         "category": "GitHub Insights"
@@ -76,6 +77,21 @@
         "command": "githubInsights.exportHtml",
         "title": "Export HTML Report",
         "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.exportJson",
+        "title": "Export JSON",
+        "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.showTokenStatus",
+        "title": "Show Token Status",
+        "category": "GitHub Insights"
+      },
+      {
+        "command": "githubInsights.clearToken",
+        "title": "Clear GitHub Token",
+        "category": "GitHub Insights"
       }
     ],
     "configuration": {
@@ -86,6 +102,13 @@
           "default": 900000,
           "description": "Cache TTL in milliseconds (15 minutes by default)",
           "minimum": 60000
+        },
+        "githubInsights.maxPages": {
+          "type": "number",
+          "default": 5,
+          "description": "Maximum number of API pages to fetch per endpoint (cap for pagination)",
+          "minimum": 1,
+          "maximum": 20
         },
         "githubInsights.exportFolder": {
           "type": "string",
@@ -98,17 +121,32 @@
           "description": "Default date range for analytics in days",
           "minimum": 7,
           "maximum": 365
+        },
+        "githubInsights.repoOverride": {
+          "type": "string",
+          "default": "",
+          "description": "Override repository in the format owner/name (e.g., microsoft/vscode). When set, the dashboard uses this repo regardless of workspace."
+        },
+        "githubInsights.mockMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable mock mode for testing (uses mock data instead of GitHub API)"
         }
       }
     }
   },
   "activationEvents": [
+    "onCommand:githubInsights.test",
     "onCommand:githubInsights.showDashboard",
     "onCommand:githubInsights.setToken",
     "onCommand:githubInsights.refresh",
+    "onCommand:githubInsights.testPublicRepo",
     "onCommand:githubInsights.clearCache",
     "onCommand:githubInsights.exportCsv",
-    "onCommand:githubInsights.exportHtml"
+    "onCommand:githubInsights.exportHtml",
+    "onCommand:githubInsights.exportJson",
+    "onCommand:githubInsights.showTokenStatus",
+    "onCommand:githubInsights.clearToken"
   ],
   "scripts": {
     "compile": "tsc",
@@ -118,7 +156,8 @@
     "package": "node scripts/package.js",
     "publish": "vsce publish",
     "dev": "node scripts/dev.js",
-    "lint": "echo 'No linter configured'",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
     "prepackage": "npm run build"
   },
   "devDependencies": {
@@ -126,6 +165,10 @@
     "@types/vscode": "^1.104.0",
     "typescript": "^5.9.2",
     "@vscode/vsce": "^2.19.0",
-    "rimraf": "^5.0.5"
+    "rimraf": "^5.0.5",
+    "eslint": "^8.55.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.1",
+    "@typescript-eslint/parser": "^6.13.1",
+    "prettier": "^3.1.0"
   }
 }
