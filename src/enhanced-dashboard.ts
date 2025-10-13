@@ -217,11 +217,11 @@ export function generateEnhancedDashboardHTML(data: ProcessedRepositoryData, own
             font-size: 10px;
             color: white;
         }
-        .heatmap-level-0 { background: #ebedf0; }
-        .heatmap-level-1 { background: #c6e48b; }
-        .heatmap-level-2 { background: #7bc96f; }
-        .heatmap-level-3 { background: #239a3b; }
-        .heatmap-level-4 { background: #196127; }
+        .heatmap-level-0 { background: #f0fdf4; }
+        .heatmap-level-1 { background: #bbf7d0; }
+        .heatmap-level-2 { background: #32de84; }
+        .heatmap-level-3 { background: #1DB954; }
+        .heatmap-level-4 { background: #15803d; }
         .loading {
             text-align: center;
             padding: 40px;
