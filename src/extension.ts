@@ -35,19 +35,14 @@ export class GitHubInsightsExtension {
             vscode.commands.registerCommand('githubInsights.showDashboard', () => this.showDashboard()),
             vscode.commands.registerCommand('githubInsights.refresh', () => this.refreshDashboard()),
             vscode.commands.registerCommand('githubInsights.setToken', () => this.setGitHubToken()),
-            vscode.commands.registerCommand('githubInsights.testPublicRepo', () => this.testWithPublicRepo()),
             vscode.commands.registerCommand('githubInsights.clearCache', () => this.clearCache()),
             vscode.commands.registerCommand('githubInsights.exportCsv', () => this.exportCsv()),
-            vscode.commands.registerCommand('githubInsights.exportHtml', () => this.exportHtml()),
-            vscode.commands.registerCommand('githubInsights.test', () => this.testExtension())
+            vscode.commands.registerCommand('githubInsights.exportHtml', () => this.exportHtml())
         ];
 
         this.context.subscriptions.push(...commands);
     }
 
-    private async testExtension() {
-        vscode.window.showInformationMessage('GitHub Insights Dashboard is working!');
-    }
 
     private async setGitHubToken() {
         try {
@@ -120,17 +115,19 @@ export class GitHubInsightsExtension {
             // Show loading message
             vscode.window.withProgress({
                 location: vscode.ProgressLocation.Notification,
-                title: "Loading GitHub Insights...",
+                title: "GitHub Insights Dashboard",
                 cancellable: false
             }, async (progress) => {
-                progress.report({ increment: 0, message: "Fetching repository data..." });
+                progress.report({ message: "Detecting repository..." });
                 
                 try {
+                    progress.report({ message: "Fetching repository data..." });
                     const data = await this.fetchRepositoryData(repoInfo.owner, repoInfo.name);
-                    progress.report({ increment: 50, message: "Generating dashboard..." });
                     
+                    progress.report({ message: "Generating interactive dashboard..." });
                     this.createWebviewPanel(repoInfo.owner, repoInfo.name, data);
-                    progress.report({ increment: 100, message: "Dashboard ready!" });
+                    
+                    progress.report({ message: "Dashboard ready!" });
                 } catch (error) {
                     vscode.window.showErrorMessage(`Failed to load dashboard: ${error}`);
                 }
@@ -334,12 +331,22 @@ export class GitHubInsightsExtension {
                 throw new Error('No GitHub repository detected');
             }
 
-            // Clear cache for this repo
-            const cacheKey = `repo_${repoInfo.owner}_${repoInfo.name}`;
-            await this.cacheManager.delete(cacheKey);
+            // Clear cache and fetch fresh data with progress
+            const data = await vscode.window.withProgress({
+                location: vscode.ProgressLocation.Notification,
+                title: "Refreshing Dashboard",
+                cancellable: false
+            }, async (progress) => {
+                progress.report({ message: "Clearing cache..." });
+                const cacheKey = `repo_${repoInfo.owner}_${repoInfo.name}`;
+                await this.cacheManager.delete(cacheKey);
 
-            // Fetch fresh data
-            const data = await this.fetchRepositoryData(repoInfo.owner, repoInfo.name);
+                progress.report({ message: "Fetching fresh data..." });
+                const data = await this.fetchRepositoryData(repoInfo.owner, repoInfo.name);
+                
+                progress.report({ message: "Updating dashboard..." });
+                return data;
+            });
             
             // Update webview
             const html = generateEnhancedDashboardHTML(data, repoInfo.owner, repoInfo.name);
@@ -351,32 +358,6 @@ export class GitHubInsightsExtension {
         }
     }
 
-    private async testWithPublicRepo() {
-        try {
-            // Test with a well-known public repository
-            const testRepo = { owner: 'microsoft', name: 'vscode' };
-            
-            vscode.window.withProgress({
-                location: vscode.ProgressLocation.Notification,
-                title: "Testing with public repository...",
-                cancellable: false
-            }, async (progress) => {
-                progress.report({ increment: 0, message: "Fetching data from microsoft/vscode..." });
-                
-                try {
-                    const data = await this.fetchRepositoryData(testRepo.owner, testRepo.name);
-                    progress.report({ increment: 50, message: "Generating test dashboard..." });
-                    
-                    this.createWebviewPanel(testRepo.owner, testRepo.name, data);
-                    progress.report({ increment: 100, message: "Test dashboard ready!" });
-                } catch (error) {
-                    vscode.window.showErrorMessage(`Failed to load test repository: ${error}`);
-                }
-            });
-        } catch (error) {
-            vscode.window.showErrorMessage(`Failed to test with public repository: ${error}`);
-        }
-    }
 
     private async clearCache() {
         try {
@@ -401,11 +382,22 @@ export class GitHubInsightsExtension {
                 throw new Error('No GitHub repository detected.');
             }
 
-            const data = await this.fetchRepositoryData(repoInfo.owner, repoInfo.name);
-            const filePath = await ExportManager.exportToCSV(data, repoInfo.owner, repoInfo.name);
-            
-            // Show VS Code notification
-            vscode.window.showInformationMessage(`CSV exported to: ${filePath}`);
+            await vscode.window.withProgress({
+                location: vscode.ProgressLocation.Notification,
+                title: "Exporting CSV",
+                cancellable: false
+            }, async (progress) => {
+                progress.report({ message: "Detecting repository..." });
+                
+                progress.report({ message: "Fetching data..." });
+                const data = await this.fetchRepositoryData(repoInfo.owner, repoInfo.name);
+                
+                progress.report({ message: "Generating CSV..." });
+                const filePath = await ExportManager.exportToCSV(data, repoInfo.owner, repoInfo.name);
+                
+                progress.report({ message: "Export complete!" });
+                vscode.window.showInformationMessage(`CSV exported to: ${filePath}`);
+            });
         } catch (error) {
             console.error('Failed to export CSV:', error);
             throw error; // Re-throw to be handled by the webview message handler
@@ -424,11 +416,22 @@ export class GitHubInsightsExtension {
                 throw new Error('No GitHub repository detected.');
             }
 
-            const data = await this.fetchRepositoryData(repoInfo.owner, repoInfo.name);
-            const filePath = await ExportManager.exportToHTML(data, repoInfo.owner, repoInfo.name);
-            
-            // Show VS Code notification
-            vscode.window.showInformationMessage(`HTML report exported to: ${filePath}`);
+            await vscode.window.withProgress({
+                location: vscode.ProgressLocation.Notification,
+                title: "Exporting HTML Report",
+                cancellable: false
+            }, async (progress) => {
+                progress.report({ message: "Detecting repository..." });
+                
+                progress.report({ message: "Fetching data..." });
+                const data = await this.fetchRepositoryData(repoInfo.owner, repoInfo.name);
+                
+                progress.report({ message: "Generating HTML report..." });
+                const filePath = await ExportManager.exportToHTML(data, repoInfo.owner, repoInfo.name);
+                
+                progress.report({ message: "Report ready!" });
+                vscode.window.showInformationMessage(`HTML report exported to: ${filePath}`);
+            });
         } catch (error) {
             console.error('Failed to export HTML:', error);
             throw error; // Re-throw to be handled by the webview message handler

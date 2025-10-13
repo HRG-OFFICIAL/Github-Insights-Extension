@@ -2,7 +2,7 @@
   "name": "github-insights-dashboard",
   "displayName": "GitHub Insights Dashboard",
   "description": "Comprehensive GitHub repository analytics and insights directly in VS Code",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "github-insights",
   "author": "GitHub Insights Team",
   "license": "MIT",
@@ -40,16 +40,13 @@
     "vscode": "^1.104.0"
   },
   "main": "./out/extension.js",
+  "icon": "logo.png",
   "dependencies": {
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.3"
   },
   "contributes": {
     "commands": [
-      {
-        "command": "githubInsights.test",
-        "title": "Test GitHub Insights"
-      },
       {
         "command": "githubInsights.showDashboard",
         "title": "Show GitHub Insights",
@@ -63,11 +60,6 @@
       {
         "command": "githubInsights.refresh",
         "title": "Refresh Insights",
-        "category": "GitHub Insights"
-      },
-      {
-        "command": "githubInsights.testPublicRepo",
-        "title": "Test with Public Repository",
         "category": "GitHub Insights"
       },
       {
@@ -111,11 +103,9 @@
     }
   },
   "activationEvents": [
-    "onCommand:githubInsights.test",
     "onCommand:githubInsights.showDashboard",
     "onCommand:githubInsights.setToken",
     "onCommand:githubInsights.refresh",
-    "onCommand:githubInsights.testPublicRepo",
     "onCommand:githubInsights.clearCache",
     "onCommand:githubInsights.exportCsv",
     "onCommand:githubInsights.exportHtml"
@@ -127,7 +117,6 @@
     "build": "npm run clean && npm run compile",
     "package": "node scripts/package.js",
     "publish": "vsce publish",
-    "test": "node scripts/test-extension.js",
     "dev": "node scripts/dev.js",
     "lint": "echo 'No linter configured'",
     "prepackage": "npm run build"
