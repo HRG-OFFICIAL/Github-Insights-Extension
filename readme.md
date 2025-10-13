@@ -7,7 +7,7 @@
 
 > **Transform your GitHub repositories into actionable insights** with comprehensive analytics, beautiful visualizations, and professional reports—all within VS Code.
 
-## 📸 Screenshots
+## Screenshots
 
 ### Dashboard Overview
 ![Dashboard Overview](screenshots/dashboard-overview.png)
@@ -28,15 +28,14 @@
 ### Analytics Dashboard
 
 ![Analytics Dashboard](screenshots/analytics-dashboard.png)
-
 *Repository health score and community engagement metrics*
 
 ### Sample Report
 📄 [View Sample PDF Report](screenshots/github-insights-report.pdf) - Professional HTML/PDF export with interactive charts
 
-## 🚀 Features
+## Features
 
-### 📊 **Comprehensive Analytics**
+### **Comprehensive Analytics**
 
 - **Repository Metrics**: Stars, forks, issues, contributors, and commit activity
 - **Activity Heatmaps**: GitHub-style contribution patterns
@@ -44,21 +43,21 @@
 - **Issue & PR Tracking**: Resolution times and merge rates
 - **Health Scoring**: Automated repository health assessment
 
-### 📈 **Interactive Visualizations**
+### **Interactive Visualizations**
 
 - **Chart.js Integration**: Professional charts and graphs
 - **Real-time Data**: Live updates from GitHub API
 - **Responsive Design**: Adapts to any screen size
 - **Theme Integration**: Seamless light/dark mode support
 
-### 📋 **Export & Reporting**
+### **Export & Reporting**
 
 - **HTML Reports**: Professional, standalone reports with interactive charts
 - **CSV Export**: Raw data for spreadsheet analysis
 - **JSON Export**: Structured data for further processing
 - **Print-friendly**: Optimized for documentation and presentations
 
-### 🔐 **Security & Performance**
+### **Security & Performance**
 
 - **Secure Authentication**: GitHub tokens stored using VS Code Secrets API
 - **Smart Caching**: 15-minute TTL to reduce API calls
@@ -102,7 +101,7 @@ code your-repo
 # Enter your GitHub Personal Access Token
 ```
 
-## 🔧 Configuration
+## Configuration
 
 ### Settings
 
@@ -125,34 +124,34 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 | `GitHub Insights: Export CSV`       | Export data to CSV       | -        |
 | `GitHub Insights: Export HTML`      | Generate HTML report     | -        |
 
-## 📱 Dashboard Sections
+## Dashboard Sections
 
-### 🏠 Overview
+### Overview
 - Repository information and key statistics
 - Activity score and health indicators
 - Quick metrics and status overview
 
-### 📈 Commits
+### Commits
 - Daily commit activity charts
 - Commit frequency analysis
 - Activity patterns and trends
 
-### 👥 Contributors
+### Contributors
 - Top contributors with contribution counts
 - Bus factor analysis
 - Contributor activity patterns
 
-### 🐛 Issues & PRs
+### Issues & PRs
 - Open/closed issue statistics
 - Pull request metrics and merge rates
 - Resolution time analysis
 
-### 📊 Analytics
+### Analytics
 - Repository health score
 - Community engagement metrics
 - Trend analysis and insights
 
-## 🔐 Authentication
+## Authentication
 
 ### GitHub Personal Access Token
 
@@ -182,7 +181,7 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 4. Copy the generated token
 5. Run "GitHub Insights: Set GitHub Token" in VS Code
 
-## 📊 API Rate Limits
+## API Rate Limits
 
 | Authentication  | Rate Limit          | Reset Time |
 | --------------- | ------------------- | ---------- |
@@ -195,7 +194,7 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 - Enable caching (default: 15 minutes) to reduce API calls
 - Avoid frequent refreshes to stay within limits
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
 ### Common Issues
 
@@ -231,7 +230,7 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 3. Ensure you're using the latest version
 4. Check VS Code Developer Console for error messages
 
-## 🔒 Security & Privacy
+## Security & Privacy
 
 - **Local Processing**: All data processing happens on your machine
 - **No External Services**: Only communicates with GitHub API
@@ -240,14 +239,14 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 - **HTTPS Only**: All API requests use secure connections
 - **Open Source**: Full source code available for review
 
-## 📋 Requirements
+## Requirements
 
 - **VS Code**: 1.104.0 or higher
 - **Node.js**: 16.0.0 or higher (for development)
 - **Git**: Required for repository detection
 - **Internet**: Required for GitHub API access
 
-## 🚀 Development
+## Development
 
 ### Building from Source
 
@@ -290,11 +289,11 @@ npm run format
 4. Add tests if applicable
 5. Submit a pull request
 
-## 📄 License
+## License
 
 MIT License - see [LICENSE](LICENSE) file for details.
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - **Chart.js** for beautiful visualizations
 - **VS Code** for the amazing extension platform
