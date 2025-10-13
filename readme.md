@@ -26,7 +26,9 @@
 *Issue and PR statistics with resolution time analysis*
 
 ### Analytics Dashboard
+
 ![Analytics Dashboard](screenshots/analytics-dashboard.png)
+
 *Repository health score and community engagement metrics*
 
 ### Sample Report
@@ -126,31 +128,26 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 ## 📱 Dashboard Sections
 
 ### 🏠 Overview
-![Dashboard Overview](screenshots/dashboard-overview.png)
 - Repository information and key statistics
 - Activity score and health indicators
 - Quick metrics and status overview
 
 ### 📈 Commits
-![Commit Analytics](screenshots/commit-analytics.png)
 - Daily commit activity charts
 - Commit frequency analysis
 - Activity patterns and trends
 
 ### 👥 Contributors
-![Contributors View](screenshots/contributors-view.png)
 - Top contributors with contribution counts
 - Bus factor analysis
 - Contributor activity patterns
 
 ### 🐛 Issues & PRs
-![Issues & PRs](screenshots/issues-prs.png)
 - Open/closed issue statistics
 - Pull request metrics and merge rates
 - Resolution time analysis
 
 ### 📊 Analytics
-![Analytics Dashboard](screenshots/analytics-dashboard.png)
 - Repository health score
 - Community engagement metrics
 - Trend analysis and insights
