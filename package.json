@@ -7,7 +7,7 @@
   "author": "GitHub Insights Team",
   "license": "MIT",
   "homepage": "https://github.com/github-insights/github-insights-dashboard#readme",
-  "readme": "README.md",
+  "readme": "readme.md",
   "icon": "logo.png",
   "galleryBanner": {
     "color": "#2563eb",

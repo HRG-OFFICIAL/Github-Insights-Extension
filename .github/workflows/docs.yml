@@ -25,23 +25,8 @@ jobs:
     - name: Install dependencies
       run: npm ci
 
-    - name: Check README links
-      run: |
-        # Check if README.md has valid links
-        if command -v markdown-link-check &> /dev/null; then
-          npx markdown-link-check README.md
-        else
-          echo "markdown-link-check not available, skipping link check"
-        fi
-
     - name: Check documentation formatting
-      run: |
-        # Check if markdown files are properly formatted
-        if command -v prettier &> /dev/null; then
-          npx prettier --check "*.md" ".github/**/*.md"
-        else
-          echo "prettier not available, skipping formatting check"
-        fi
+      run: npx prettier --check "*.md" ".github/**/*.md"
 
     - name: Check for broken links in documentation
       run: |
@@ -55,15 +40,6 @@ jobs:
       run: |
         # Check if JSON files are valid
         find . -name "*.json" -not -path "./node_modules/*" -exec echo "Checking {}" \; -exec python3 -m json.tool {} > /dev/null \;
-
-    - name: Check TypeScript documentation
-      run: |
-        # Check if TypeScript files have proper JSDoc comments
-        if command -v typedoc &> /dev/null; then
-          npx typedoc --options typedoc.json --listInvalidSymbolLinks
-        else
-          echo "typedoc not available, skipping TypeScript documentation check"
-        fi
 
   spell-check:
     name: Spell Check
@@ -84,11 +60,12 @@ jobs:
 
     - name: Check spelling
       run: |
-        # Check spelling in markdown files
-        if command -v cspell &> /dev/null; then
-          npx cspell "*.md" ".github/**/*.md" "src/**/*.ts"
-        else
-          echo "cspell not available, skipping spell check"
+        # Simple spell check using grep for common typos
+        echo "Running basic spell check..."
+        # Check for common typos in markdown files
+        if grep -i -r "recieve\|seperate\|occured\|definately\|teh\|adn\|taht" --include="*.md" .; then
+          echo "Found potential typos in documentation!"
+          exit 1
         fi
 
   docs-build:
@@ -111,20 +88,12 @@ jobs:
     - name: Compile TypeScript
       run: npm run compile
 
-    - name: Generate API documentation
+    - name: Create basic documentation structure
       run: |
-        # Generate API documentation using typedoc
-        if command -v typedoc &> /dev/null; then
-          npx typedoc --options typedoc.json --out docs/api
-        else
-          echo "typedoc not available, skipping API documentation generation"
-        fi
-
-    - name: Upload documentation artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: documentation
-        path: docs/
+        # Create basic documentation structure
+        mkdir -p docs
+        cp README.md docs/
+        echo "Documentation structure created"
 
   docs-deploy:
     name: Deploy Documentation

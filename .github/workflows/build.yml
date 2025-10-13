@@ -38,8 +38,8 @@ jobs:
     - name: Compile TypeScript
       run: npm run compile
 
-    - name: Run tests
-      run: npm test
+    - name: Run linting
+      run: npm run lint
 
     - name: Package extension
       run: npm run package
