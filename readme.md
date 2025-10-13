@@ -10,24 +10,28 @@
 ## Screenshots
 
 ### Dashboard Overview
-![Dashboard Overview](screenshots/dashboard-overview.png)
+<img src="screenshots/dashboard-overview.png" alt="Dashboard Overview" width="1200">
+
 *Main dashboard showing repository information and key metrics*
 
 ### Commit Analytics
-![Commit Analytics](screenshots/commit-analytics.png)
+<img src="screenshots/commit-analytics.png" alt="Commit Analytics" width="1200">
+
 *Detailed commit activity charts and frequency analysis*
 
 ### Contributors View
-![Contributors View](screenshots/contributors-view.png)
+<img src="screenshots/contributors-view.png" alt="Contributors View" width="1200">
+
 *Top contributors with contribution counts and activity patterns*
 
 ### Issues & Pull Requests
-![Issues & PRs](screenshots/issues-prs.png)
+<img src="screenshots/issues-prs.png" alt="Issues & PRs" width="1200">
+
 *Issue and PR statistics with resolution time analysis*
 
 ### Analytics Dashboard
+<img src="screenshots/analytics-dashboard.png" alt="Analytics Dashboard" width="1200">
 
-![Analytics Dashboard](screenshots/analytics-dashboard.png)
 *Repository health score and community engagement metrics*
 
 ### Sample Report
