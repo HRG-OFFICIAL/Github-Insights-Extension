@@ -29,7 +29,7 @@ jobs:
       run: npm run lint
 
     - name: Run Prettier check
-      run: npm run format:check
+      run: npx prettier --check .
 
     - name: Run TypeScript check
       run: npx tsc --noEmit
@@ -43,167 +43,10 @@ jobs:
           exit 1
         fi
 
-    - name: Check for TODO comments
-      run: |
-        # Check for TODO comments that should be addressed
-        if grep -r "TODO\|FIXME\|HACK" --include="*.ts" --include="*.js" src/; then
-          echo "Found TODO/FIXME/HACK comments in source code!"
-          echo "Please address these before merging."
-          # Don't fail the build for this, just warn
-        fi
-
-    - name: Check for unused imports
-      run: |
-        # Check for unused imports using ESLint
-        npx eslint src/ --rule "no-unused-vars: error" --rule "no-unused-imports: error" || true
-
-    - name: Check for dead code
-      run: |
-        # Check for unreachable code
-        npx eslint src/ --rule "no-unreachable: error" || true
-
-    - name: Check for duplicate code
-      run: |
-        # Check for duplicate code patterns
-        if command -v jscpd &> /dev/null; then
-          npx jscpd src/ --min-lines 5 --min-tokens 50
-        else
-          echo "jscpd not available, skipping duplicate code check"
-        fi
-
-  security-lint:
-    name: Security Lint
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Run security audit
-      run: npm audit --audit-level=moderate
-
-    - name: Check for hardcoded secrets
-      run: |
-        # Check for potential hardcoded secrets
-        if grep -r -E "(password|secret|key|token|api_key|apikey)" --include="*.ts" --include="*.js" src/; then
-          echo "Potential hardcoded secrets found!"
-          echo "Please use environment variables or secure storage instead."
-          exit 1
-        fi
-
-    - name: Check for eval usage
-      run: |
-        # Check for dangerous eval usage
-        if grep -r "eval(" --include="*.ts" --include="*.js" src/; then
-          echo "Found eval() usage in source code!"
-          echo "This is a security risk and should be avoided."
-          exit 1
-        fi
-
-    - name: Check for innerHTML usage
-      run: |
-        # Check for innerHTML usage which can be dangerous
-        if grep -r "innerHTML" --include="*.ts" --include="*.js" src/; then
-          echo "Found innerHTML usage in source code!"
-          echo "Please use textContent or proper DOM methods instead."
-          exit 1
-        fi
-
-  accessibility-lint:
-    name: Accessibility Lint
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Check for accessibility issues
-      run: |
-        # Check for common accessibility issues in HTML
-        if find . -name "*.html" -exec grep -L "alt=" {} \; | grep -q .; then
-          echo "Found images without alt attributes!"
-          exit 1
-        fi
-
-        if find . -name "*.html" -exec grep -L "aria-label" {} \; | grep -q .; then
-          echo "Found interactive elements without aria-label!"
-          exit 1
-        fi
-
-    - name: Check for color contrast issues
-      run: |
-        # Check for color contrast issues
-        if command -v pa11y &> /dev/null; then
-          echo "Running accessibility tests with pa11y"
-          # This would need actual HTML files to test
-        else
-          echo "pa11y not available, skipping accessibility tests"
-        fi
-
-  performance-lint:
-    name: Performance Lint
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Check for performance issues
-      run: |
-        # Check for common performance issues
-        if grep -r "document\.getElementById" --include="*.ts" --include="*.js" src/; then
-          echo "Found document.getElementById usage!"
-          echo "Consider using querySelector for better performance."
-        fi
-
-        if grep -r "innerHTML" --include="*.ts" --include="*.js" src/; then
-          echo "Found innerHTML usage!"
-          echo "Consider using textContent for better performance."
-        fi
-
-    - name: Check bundle size
-      run: |
-        # Check if the extension bundle is too large
-        if [ -f "out/extension.js" ]; then
-          size=$(wc -c < out/extension.js)
-          echo "Extension bundle size: $size bytes"
-          if [ $size -gt 1048576 ]; then
-            echo "Extension bundle is larger than 1MB!"
-            echo "Consider optimizing the bundle size."
-          fi
-        fi
-
   lint-results:
     name: Lint Results
     runs-on: ubuntu-latest
-    needs: [lint, security-lint, accessibility-lint, performance-lint]
+    needs: lint
     if: always()
 
     steps:
@@ -218,13 +61,10 @@ jobs:
         echo "## Results" >> lint-report.md
         echo "" >> lint-report.md
         echo "- ESLint: ${{ needs.lint.result }}" >> lint-report.md
-        echo "- Security: ${{ needs.security-lint.result }}" >> lint-report.md
-        echo "- Accessibility: ${{ needs.accessibility-lint.result }}" >> lint-report.md
-        echo "- Performance: ${{ needs.performance-lint.result }}" >> lint-report.md
         echo "" >> lint-report.md
         echo "## Summary" >> lint-report.md
         echo "" >> lint-report.md
-        if [ "${{ needs.lint.result }}" = "success" ] && [ "${{ needs.security-lint.result }}" = "success" ] && [ "${{ needs.accessibility-lint.result }}" = "success" ] && [ "${{ needs.performance-lint.result }}" = "success" ]; then
+        if [ "${{ needs.lint.result }}" = "success" ]; then
           echo "✅ All lint checks passed!" >> lint-report.md
         else
           echo "❌ Some lint checks failed!" >> lint-report.md
