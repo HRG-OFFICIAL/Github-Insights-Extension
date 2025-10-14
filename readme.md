@@ -1,8 +1,6 @@
 # GitHub Insights Dashboard
 
 [![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)](https://marketplace.visualstudio.com/items?itemName=github-insights.dashboard)
-[![Downloads](https://img.shields.io/badge/downloads-1k+-green.svg)](https://marketplace.visualstudio.com/items?itemName=github-insights.dashboard)
-[![Rating](https://img.shields.io/badge/rating-4.5%2F5-yellow.svg)](https://marketplace.visualstudio.com/items?itemName=github-insights.dashboard)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 > **Transform your GitHub repositories into actionable insights** with comprehensive analytics, beautiful visualizations, and professional reports—all within VS Code.
@@ -60,13 +58,6 @@
 - **CSV Export**: Raw data for spreadsheet analysis
 - **JSON Export**: Structured data for further processing
 - **Print-friendly**: Optimized for documentation and presentations
-
-### **Security & Performance**
-
-- **Secure Authentication**: GitHub tokens stored using VS Code Secrets API
-- **Smart Caching**: 15-minute TTL to reduce API calls
-- **Rate Limit Handling**: Automatic retry and user notifications
-- **Local Processing**: All data processing happens on your machine
 
 ## 🎯 Quick Start
 
@@ -131,29 +122,19 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 ## Dashboard Sections
 
 ### Overview
-- Repository information and key statistics
-- Activity score and health indicators
-- Quick metrics and status overview
+- Displays essential repository information such as stars, forks, and issue counts, along with key activity indicators and an overall health summary. It provides a quick snapshot of repository performance at a glance.
 
 ### Commits
-- Daily commit activity charts
-- Commit frequency analysis
-- Activity patterns and trends
+- Visualizes daily commit trends, activity frequency, and contribution patterns over time. This section helps identify active development periods and overall commit distribution.
 
 ### Contributors
-- Top contributors with contribution counts
-- Bus factor analysis
-- Contributor activity patterns
+- Highlights the top contributors with their respective contribution counts and activity levels. It also includes a brief bus factor analysis to assess dependency on key contributors.
 
-### Issues & PRs
-- Open/closed issue statistics
-- Pull request metrics and merge rates
-- Resolution time analysis
+### Issues & Pull Requests
+- Presents detailed statistics for issues and pull requests, including open and closed counts, merge rates, and average resolution times, giving insights into project responsiveness and workflow efficiency.
 
 ### Analytics
-- Repository health score
-- Community engagement metrics
-- Trend analysis and insights
+- Provides an overall health score of the repository, community engagement insights, and trend-based analysis to evaluate growth and long-term activity patterns.
 
 ## Authentication
 
@@ -227,13 +208,6 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 - Check firewall settings
 - Try refreshing the page
 
-### Getting Help
-
-1. Check the [Issues](https://github.com/github-insights/github-insights-dashboard/issues) page
-2. Review the troubleshooting section above
-3. Ensure you're using the latest version
-4. Check VS Code Developer Console for error messages
-
 ## Security & Privacy
 
 - **Local Processing**: All data processing happens on your machine
@@ -296,18 +270,3 @@ npm run format
 ## License
 
 MIT License - see [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- **Chart.js** for beautiful visualizations
-- **VS Code** for the amazing extension platform
-- **GitHub** for the comprehensive API
-- **Open Source Community** for inspiration and feedback
-
----
-
-**Made with ❤️ for the developer community**
-
-[![GitHub](https://img.shields.io/badge/GitHub-github--insights--dashboard-blue?logo=github)](https://github.com/github-insights/github-insights-dashboard)
-[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-blue?logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=github-insights.dashboard)
-[![Twitter](https://img.shields.io/badge/Twitter-@githubinsights-blue?logo=twitter)](https://twitter.com/githubinsights)
