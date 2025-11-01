@@ -3,7 +3,40 @@
 [![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)](https://marketplace.visualstudio.com/items?itemName=github-insights.dashboard)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-> **Transform your GitHub repositories into actionable insights** with comprehensive analytics, beautiful visualizations, and professional reports—all within VS Code.
+A VS Code extension that provides GitHub repository analytics, data visualization, and report generation capabilities.
+
+## Technologies
+
+- **TypeScript** - Primary development language
+- **VS Code Extension API** - Extension framework
+- **GitHub REST API** - Data source for repository analytics
+- **Chart.js** - Data visualization library
+- **HTML2Canvas & jsPDF** - Report generation
+- **Node.js** - Runtime environment
+
+## Features
+
+### Comprehensive Analytics
+
+- **Repository Metrics**: Stars, forks, issues, contributors, and commit activity
+- **Activity Heatmaps**: GitHub-style contribution patterns
+- **Contributor Analysis**: Top contributors with detailed statistics
+- **Issue & PR Tracking**: Resolution times and merge rates
+- **Health Scoring**: Automated repository health assessment
+
+### Interactive Visualizations
+
+- **Chart.js Integration**: Charts and graphs using Chart.js library
+- **Real-time Data**: Live updates from GitHub API
+- **Responsive Design**: Adapts to different screen sizes
+- **Theme Integration**: Light/dark mode support
+
+### Export & Reporting
+
+- **HTML Reports**: Standalone reports with interactive charts
+- **CSV Export**: Raw data export for spreadsheet analysis
+- **JSON Export**: Structured data export for further processing
+- **Print-friendly**: Formatted for documentation and presentations
 
 ## Screenshots
 
@@ -33,67 +66,48 @@
 *Repository health score and community engagement metrics*
 
 ### Sample Report
-📄 [View Sample PDF Report](screenshots/github-insights-report.pdf) - Professional HTML/PDF export with interactive charts
+[View Sample PDF Report](screenshots/github-insights-report.pdf) - HTML/PDF export with interactive charts
 
-## Features
-
-### **Comprehensive Analytics**
-
-- **Repository Metrics**: Stars, forks, issues, contributors, and commit activity
-- **Activity Heatmaps**: GitHub-style contribution patterns
-- **Contributor Analysis**: Top contributors with detailed statistics
-- **Issue & PR Tracking**: Resolution times and merge rates
-- **Health Scoring**: Automated repository health assessment
-
-### **Interactive Visualizations**
-
-- **Chart.js Integration**: Professional charts and graphs
-- **Real-time Data**: Live updates from GitHub API
-- **Responsive Design**: Adapts to any screen size
-- **Theme Integration**: Seamless light/dark mode support
-
-### **Export & Reporting**
-
-- **HTML Reports**: Professional, standalone reports with interactive charts
-- **CSV Export**: Raw data for spreadsheet analysis
-- **JSON Export**: Structured data for further processing
-- **Print-friendly**: Optimized for documentation and presentations
-
-## 🎯 Quick Start
+## Quick Start
 
 ### 1. Install the Extension
 
-```bash
-# From VS Code Marketplace
-# Search for "GitHub Insights Dashboard" and click Install
+Install from the VS Code Marketplace by searching for "GitHub Insights Dashboard" and clicking Install.
 
-# Or install from VSIX
+Alternatively, install from VSIX:
+```bash
 code --install-extension github-insights-dashboard-1.0.1.vsix
 ```
 
 ### 2. Open a Repository
 
+Open any GitHub repository in VS Code:
 ```bash
-# Open any GitHub repository in VS Code
 git clone https://github.com/your-username/your-repo.git
 code your-repo
 ```
 
 ### 3. Launch Dashboard
 
-```bash
-# Press Ctrl+Shift+P (Cmd+Shift+P on Mac)
-# Type: "GitHub Insights: Show Dashboard"
-# Press Enter
-```
+1. Press `Ctrl+Shift+P` (`Cmd+Shift+P` on Mac)
+2. Type "GitHub Insights: Show Dashboard"
+3. Press Enter
 
 ### 4. Set Up Authentication (Optional)
 
+For private repositories or higher rate limits:
+1. Press `Ctrl+Shift+P`
+2. Type "GitHub Insights: Set GitHub Token"
+3. Enter your GitHub Personal Access Token
+
+### Quick Demo (For Interviewers)
+
 ```bash
-# For private repos or higher rate limits
-# Press Ctrl+Shift+P
-# Type: "GitHub Insights: Set GitHub Token"
-# Enter your GitHub Personal Access Token
+# Validate the project setup
+node tests/validate-setup.js
+
+# Open VS Code and press F5 to launch extension
+# Use Ctrl+Shift+P → "GitHub Insights: Test with Public Repository"
 ```
 
 ## Configuration
@@ -106,18 +120,24 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 | --------------------------------- | --------------------- | ---------------- | -------- |
 | `githubInsights.defaultRangeDays` | Commit analysis range | 30               | 7-365    |
 | `githubInsights.exportFolder`     | Export location       | workspace folder | any path |
-| `githubInsights.cacheTTLMinutes`  | Cache duration        | 15               | 1-1440   |
+| `githubInsights.cacheTTL`         | Cache duration (ms)   | 900000           | 60000+   |
+| `githubInsights.maxPages`         | API pagination limit  | 5                | 1-20     |
+| `githubInsights.mockMode`         | Enable mock data      | false            | boolean  |
 
 ### Commands
 
-| Command                             | Description              | Shortcut |
-| ----------------------------------- | ------------------------ | -------- |
-| `GitHub Insights: Show Dashboard`   | Open main dashboard      | -        |
-| `GitHub Insights: Set GitHub Token` | Configure authentication | -        |
-| `GitHub Insights: Refresh Insights` | Refresh current data     | -        |
-| `GitHub Insights: Clear Cache`      | Clear cached data        | -        |
-| `GitHub Insights: Export CSV`       | Export data to CSV       | -        |
-| `GitHub Insights: Export HTML`      | Generate HTML report     | -        |
+| Command                                  | Description                    | Shortcut |
+| ---------------------------------------- | ------------------------------ | -------- |
+| `GitHub Insights: Show Dashboard`       | Open main dashboard            | -        |
+| `GitHub Insights: Set GitHub Token`     | Configure authentication       | -        |
+| `GitHub Insights: Refresh Insights`     | Refresh current data           | -        |
+| `GitHub Insights: Clear Cache`          | Clear cached data              | -        |
+| `GitHub Insights: Export CSV`           | Export data to CSV             | -        |
+| `GitHub Insights: Export HTML Report`   | Generate HTML report           | -        |
+| `GitHub Insights: Export JSON`          | Export data to JSON            | -        |
+| `GitHub Insights: Test with Public Repository` | Test with mock data     | -        |
+| `GitHub Insights: Show Token Status`    | Display token configuration    | -        |
+| `GitHub Insights: Clear GitHub Token`   | Remove stored token            | -        |
 
 ## Dashboard Sections
 
@@ -141,19 +161,16 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 ### GitHub Personal Access Token
 
 **Required for:**
-
 - Private repositories
 - Higher rate limits (5,000 vs 60 requests/hour)
 - Better API access
 
 **Token Permissions:**
-
 - `public_repo`: Read access to public repositories
 - `repo`: Read access to private repositories (optional)
 - `read:user`: Read user profile information
 
 **Security:**
-
 - Tokens stored using VS Code's encrypted SecretStorage API
 - Never shared or transmitted to external services
 - Can be cleared anytime via Command Palette
@@ -174,7 +191,6 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 | Authenticated   | 5,000 requests/hour | 1 hour     |
 
 **Recommendations:**
-
 - Use a Personal Access Token for better limits
 - Enable caching (default: 15 minutes) to reduce API calls
 - Avoid frequent refreshes to stay within limits
@@ -217,6 +233,25 @@ Access via `File > Preferences > Settings > Extensions > GitHub Insights`:
 - **HTTPS Only**: All API requests use secure connections
 - **Open Source**: Full source code available for review
 
+## Project Structure
+
+```
+├── src/                    # Source code
+│   ├── extension.ts        # Main extension entry point
+│   ├── github-api.ts       # GitHub API client
+│   ├── dashboard.ts        # Dashboard HTML generation
+│   ├── data-processor.ts   # Data processing logic
+│   ├── export-manager.ts   # Export functionality
+│   ├── cache-manager.ts    # Caching implementation
+│   ├── chart-manager.ts    # Chart configuration
+│   └── http-client.ts      # HTTP utilities
+├── tests/                  # Validation and build scripts
+├── fixtures/               # Mock data for testing
+├── screenshots/            # Documentation images
+├── .github/                # GitHub workflows and templates
+└── package.json           # Extension manifest
+```
+
 ## Requirements
 
 - **VS Code**: 1.104.0 or higher
@@ -236,27 +271,30 @@ cd github-insights-dashboard
 # Install dependencies
 npm install
 
+# Validate setup
+node tests/validate-setup.js
+
 # Build the extension
 npm run build
 
 # Package the extension
-npm run package
+node tests/build-extension.js
 ```
 
-### Testing
+### Testing & Validation
 
 ```bash
-# Run tests
-npm test
+# Verify extension integrity
+node tests/verify-extension.js
 
-# Test in VS Code
-npm run test-extension
+# Validate development setup
+node tests/validate-setup.js
 
 # Lint code
 npm run lint
 
-# Format code
-npm run format
+# Fix linting issues
+npm run lint:fix
 ```
 
 ### Contributing

@@ -7,7 +7,7 @@
   "author": "GitHub Insights Team",
   "license": "MIT",
   "homepage": "https://github.com/github-insights/github-insights-dashboard#readme",
-  "readme": "readme.md",
+  "readme": "README.md",
   "icon": "logo.png",
   "galleryBanner": {
     "color": "#2563eb",
@@ -136,7 +136,6 @@
     }
   },
   "activationEvents": [
-    "onCommand:githubInsights.test",
     "onCommand:githubInsights.showDashboard",
     "onCommand:githubInsights.setToken",
     "onCommand:githubInsights.refresh",
@@ -153,9 +152,8 @@
     "watch": "tsc -w",
     "clean": "rimraf out dist",
     "build": "npm run clean && npm run compile",
-    "package": "node scripts/package.js",
+    "package": "node tests/build-extension.js",
     "publish": "vsce publish",
-    "dev": "node scripts/dev.js",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix",
     "prepackage": "npm run build"
