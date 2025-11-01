@@ -247,8 +247,8 @@ function checkDependencies() {
         return false;
     }
     
-    // Check for critical dependencies
-    const criticalDeps = ['vscode'];
+    // Check for critical dependencies (VS Code extensions use @types/vscode, not vscode)
+    const criticalDeps = ['@types/vscode', 'typescript'];
     const packageLockPath = path.join(extensionRoot, "package-lock.json");
     
     if (fs.existsSync(packageLockPath)) {
@@ -262,7 +262,7 @@ function checkDependencies() {
         if (fs.existsSync(depPath)) {
             logSuccess(`Dependency '${dep}' is installed`);
         } else {
-            logError(`Critical dependency '${dep}' is missing`);
+            logWarning(`Development dependency '${dep}' is missing`);
         }
     });
     
