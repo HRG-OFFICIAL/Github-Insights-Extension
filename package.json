@@ -160,7 +160,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.5.2",
-    "@types/vscode": "^1.104.0",
+    "@types/vscode": "^1.106.0",
     "typescript": "^5.9.2",
     "@vscode/vsce": "^2.19.0",
     "rimraf": "^5.0.5",
