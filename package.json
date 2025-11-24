@@ -39,7 +39,7 @@
   "main": "./out/extension.js",
   "dependencies": {
     "html2canvas": "^1.4.1",
-    "jspdf": "^3.0.3"
+    "jspdf": "^3.0.4"
   },
   "contributes": {
     "commands": [
